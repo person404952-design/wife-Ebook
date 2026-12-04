@@ -43,6 +43,8 @@ body {
   font-family: var(--sans);
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   overscroll-behavior: none;
 }
 
@@ -206,15 +208,15 @@ button {
 
 .keypad {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px 22px;
+  grid-template-columns: repeat(3, 60px);
+  justify-content: center;
+  gap: 14px 26px;
   margin-top: 22px;
-  width: 100%;
-  max-width: 268px;
 }
 
 .key {
-  height: 54px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   font-family: var(--sans);
   font-size: 22px;
@@ -227,6 +229,23 @@ button {
   align-items: center;
   justify-content: center;
   transition: transform 0.08s ease, background 0.12s ease;
+}
+
+@media (max-height: 700px) {
+  .keypad {
+    gap: 10px 26px;
+  }
+  .key {
+    width: 54px;
+    height: 54px;
+    font-size: 20px;
+  }
+  .lock-title {
+    font-size: 34px;
+  }
+  .pin-dots {
+    margin-top: 24px;
+  }
 }
 
 .key:active {
