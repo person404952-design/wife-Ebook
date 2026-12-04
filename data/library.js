@@ -1,0 +1,23 @@
+/* ────────────────────────────────────────────────
+   찡뀸이꺼 서재 — 서가 목록
+   책은 tools/build_book.py 로 암호화해서 여기에 등록합니다.
+   ──────────────────────────────────────────────── */
+window.WIFE_LIBRARY = /*LIB*/{
+  "name": "찡뀸이꺼 서재",
+  "version": 1,
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 150000,
+    "salt": "xlo/sNlcbN9CdEU5r8Fxhg=="
+  },
+  "pinHash": "6a6061931ae635252cd4b2b69f5ad0f5d4407e31de94a955fc439d9346342c28",
+  "books": [
+    {
+      "id": "five-anniversary",
+      "file": "data/book-five-anniversary.js",
+      "spine": "rose",
+      "added": ""
+    }
+  ]
+}/*END*/;

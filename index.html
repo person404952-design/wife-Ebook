@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F7EFE4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="찡뀸이꺼">
+<meta name="robots" content="noindex, nofollow">
+<title>찡뀸이꺼</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ───────────── 잠금 화면 ───────────── -->
+<section class="screen lock-screen is-active" id="lockScreen">
+  <div class="lock-bg" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
+  </div>
+
+  <div class="lock-inner">
+    <div class="lock-mark">FOR</div>
+    <h1 class="lock-title">찡뀸이꺼</h1>
+    <p class="lock-sub">다른 소설 필요할 때 말해</p>
+
+    <div class="pin-dots" id="pinDots">
+      <i></i><i></i><i></i><i></i>
+    </div>
+    <p class="pin-message" id="pinMessage">숫자 네 자리</p>
+
+    <div class="keypad" id="keypad">
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key" data-k="7">7</button>
+      <button class="key" data-k="8">8</button>
+      <button class="key" data-k="9">9</button>
+      <button class="key key-ghost" data-k="" aria-hidden="true" tabindex="-1"></button>
+      <button class="key" data-k="0">0</button>
+      <button class="key key-fn" data-k="back" aria-label="지우기">⌫</button>
+    </div>
+  </div>
+
+  <p class="lock-foot">찡뀸 전용 서재</p>
+</section>
+
+<!-- ───────────── 서가 ───────────── -->
+<section class="screen shelf-screen" id="shelfScreen">
+  <header class="shelf-head">
+    <div class="shelf-head-row">
+      <div>
+        <h1 class="shelf-title">찡뀸이꺼</h1>
+        <p class="shelf-sub">다른 소설 필요할 때 말해</p>
+      </div>
+      <button class="lock-chip" id="btnLock" aria-label="잠금">
+        <span>🔒</span> 잠금
+      </button>
+    </div>
+    <div class="shelf-rule"></div>
+    <div class="shelf-label">
+      <span>서재</span>
+      <span id="shelfCount">0권</span>
+    </div>
+  </header>
+
+  <div class="shelf-body">
+    <div class="book-grid" id="bookGrid"></div>
+    <p class="shelf-note" id="shelfNote">새 소설은 여기 한 칸씩 늘어나</p>
+  </div>
+</section>
+
+<!-- ───────────── 리더 ───────────── -->
+<section class="screen reader-screen" id="readerScreen">
+  <div class="book-shell">
+    <div class="status-top">
+      <button class="quick-btn quick-back" id="btnShelf">
+        <span class="arrow">←</span> 책장
+      </button>
+      <span class="status-top-title" id="statusTop"></span>
+      <div class="quick-actions">
+        <button class="quick-btn" id="btnQuickToc">☰ 회차</button>
+        <button class="quick-btn quick-aa" id="btnQuickSettings" aria-label="글꼴·테마">가</button>
+      </div>
+    </div>
+
+    <div class="reader-viewport" id="viewport">
+      <div class="pages-track" id="track">
+        <div class="chapter-inner" id="chapterContent"></div>
+      </div>
+    </div>
+
+    <div class="status-bottom">
+      <span id="statusChapter"></span>
+      <span id="statusPage"></span>
+    </div>
+  </div>
+
+  <!-- HUD Top -->
+  <div class="hud-top">
+    <button class="icon-btn" id="btnHudShelf">← 책장</button>
+    <div class="hud-title" id="hudTitle"></div>
+    <button class="icon-btn" id="btnToc">☰ 회차</button>
+  </div>
+
+  <!-- HUD Bottom -->
+  <div class="hud-bottom">
+    <div class="slider-row">
+      <span class="slider-label" id="sliderPageLabel">1/1</span>
+      <input type="range" class="page-slider" id="pageSlider" min="1" max="1" value="1">
+    </div>
+    <div class="chapter-nav-row">
+      <button class="nav-pill" id="btnPrevChap">‹ 이전 화</button>
+      <span class="slider-label" id="totalProgressLabel">전체 0%</span>
+      <button class="nav-pill" id="btnNextChap">다음 화 ›</button>
+    </div>
+    <div class="hud-tool-row">
+      <button class="hud-tool" id="btnHudSettings">가 글꼴 · 테마</button>
+      <button class="hud-tool" id="btnHudLock">🔒 잠금</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- 목차 -->
+  <aside class="toc-drawer" id="tocDrawer">
+    <div class="toc-header">
+      <div>
+        <h2>회차 선택</h2>
+        <p class="toc-book" id="tocBook"></p>
+      </div>
+      <button class="icon-btn" id="btnCloseToc">✕</button>
+    </div>
+    <div class="toc-list" id="tocList"></div>
+  </aside>
+
+  <!-- 설정 -->
+  <div class="settings-sheet" id="settingsSheet">
+    <div class="sheet-grip"></div>
+    <div class="setting-group">
+      <div class="setting-label">배경 테마</div>
+      <div class="seg-row" id="themeBtns">
+        <button class="seg-btn" data-val="paper">종이</button>
+        <button class="seg-btn" data-val="light">화이트</button>
+        <button class="seg-btn" data-val="dark">다크</button>
+      </div>
+    </div>
+    <div class="setting-group">
+      <div class="setting-label">글꼴</div>
+      <div class="seg-row" id="fontBtns">
+        <button class="seg-btn" data-val="Hahmlet">명조 (책)</button>
+        <button class="seg-btn" data-val="Pretendard">고딕 (깔끔)</button>
+      </div>
+    </div>
+    <div class="setting-group">
+      <div class="setting-label">글자 크기</div>
+      <div class="seg-row" id="sizeBtns">
+        <button class="seg-btn" data-val="15">작게</button>
+        <button class="seg-btn" data-val="17">보통</button>
+        <button class="seg-btn" data-val="19">크게</button>
+        <button class="seg-btn" data-val="21">더 크게</button>
+      </div>
+    </div>
+    <button class="sheet-done" id="btnSheetDone">닫기</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</section>
+
+<!-- ───────────── 열리는 중 ───────────── -->
+<div class="veil" id="veil">
+  <div class="veil-heart">❦</div>
+  <p id="veilText">서재를 여는 중</p>
+</div>
+
+<script src="data/library.js"></script>
+<script src="assets/crypto.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/reader.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
