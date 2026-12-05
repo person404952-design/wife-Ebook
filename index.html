@@ -182,10 +182,41 @@
   <p id="veilText">서재를 여는 중</p>
 </div>
 
-<script src="data/library.js"></script>
-<script src="assets/crypto.js"></script>
-<script src="assets/store.js"></script>
-<script src="assets/reader.js"></script>
-<script src="assets/app.js"></script>
+<!-- 스크립트는 열 때마다 새로 받도록 시각 쿼리(?v=opened-at)를 붙여 차례로 불러온다.
+     (GitHub Pages·모바일 브라우저 캐시 때문에 새로고침해도 예전 회차가 보이던 문제 방지) -->
+<script>
+(function () {
+  var v = String(Date.now());
+  var files = [
+    'data/library.js',
+    'assets/crypto.js',
+    'assets/store.js',
+    'assets/reader.js',
+    'assets/app.js'
+  ];
+  var i = 0;
+
+  function fail(src) {
+    var el = document.getElementById('pinMessage');
+    if (el) {
+      el.textContent = '서재 파일을 불러오지 못했어. 새로고침 해줘';
+      el.classList.add('wrong');
+    }
+    if (window.console) console.error('script load failed: ' + src);
+  }
+
+  function next() {
+    if (i >= files.length) return;
+    var src = files[i++];
+    var s = document.createElement('script');
+    s.src = src + '?v=' + v;
+    s.onload = next;
+    s.onerror = function () { fail(src); };
+    document.body.appendChild(s);
+  }
+
+  next();
+})();
+</script>
 </body>
 </html>

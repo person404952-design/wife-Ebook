@@ -20,6 +20,8 @@
 
   let pin = '';
   let busy = false;
+  // 이 페이지를 연 시각 — 책 데이터 파일을 항상 새로 받게 하는 꼬리표
+  const CACHE_TAG = String(Date.now());
   const loadedFiles = {};
   const books = []; // 해제된 책들 (encrypted → 복호화된 JSON)
 
@@ -55,16 +57,21 @@
     paintDots();
   }
 
+  function withCacheBust(src) {
+    return src + (src.indexOf('?') === -1 ? '?' : '&') + 'v=' + CACHE_TAG;
+  }
+
   function injectScript(src) {
+    const url = withCacheBust(src);
     return new Promise((resolve, reject) => {
-      if (loadedFiles[src]) return resolve();
+      if (loadedFiles[url]) return resolve();
       const s = document.createElement('script');
-      s.src = src;
+      s.src = url;
       s.onload = () => {
-        loadedFiles[src] = true;
+        loadedFiles[url] = true;
         resolve();
       };
-      s.onerror = () => reject(new Error('book file load failed: ' + src));
+      s.onerror = () => reject(new Error('book file load failed: ' + url));
       document.body.appendChild(s);
     });
   }
