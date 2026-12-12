@@ -512,6 +512,9 @@ button {
 .spine-lilac .cover {
   background: linear-gradient(157deg, #BFB6D3 0%, #9B8FB6 48%, #6D6091 100%);
 }
+.spine-ink .cover {
+  background: linear-gradient(157deg, #A8A08C 0%, #7C7666 46%, #4B473D 100%);
+}
 
 .book-title {
   font-family: var(--serif);

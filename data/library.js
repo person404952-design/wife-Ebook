@@ -62,6 +62,17 @@ window.WIFE_LIBRARY = /*LIB*/{
       "previewLabel": "맛보기",
       "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
       "moreField": "entry.1999629442"
+    },
+    {
+      "id": "qingming",
+      "file": "data/book-qingming.js",
+      "spine": "ink",
+      "added": "2026-12-12",
+      "title": "청명상하도 암호",
+      "preview": true,
+      "previewLabel": "맛보기",
+      "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
+      "moreField": "entry.1999629442"
     }
   ]
 }/*END*/;
