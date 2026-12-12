@@ -53,7 +53,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True, help="책 JSON 파일")
     ap.add_argument("--id", required=True, help="책 id (영문/숫자/하이픈)")
-    ap.add_argument("--spine", default="rose", help="표지 팔레트 (rose/sage/night/cocoa/lilac)")
+    ap.add_argument("--spine", default="rose", help="표지 팔레트 (rose/sage/night/cocoa/lilac/ink)")
+    ap.add_argument("--category", help="카테고리 id (예: romance, mystery — data/library.js 의 categories)")
     ap.add_argument("--pin", help="비밀번호 (pinHash 가 없을 때만 필요)")
     args = ap.parse_args()
 
@@ -121,6 +122,8 @@ def main():
             "added": payload.get("added", "") or entry.get("added", ""),
         }
     )
+    if args.category:
+        entry["category"] = args.category
     books = [b for b in lib["books"] if b["id"] != args.id]
     books.append(entry)
     lib["books"] = books

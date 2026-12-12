@@ -5,6 +5,16 @@
 window.WIFE_LIBRARY = /*LIB*/{
   "name": "찡뀸이꺼 서재",
   "version": 1,
+  "categories": [
+    {
+      "id": "romance",
+      "label": "로맨스, 코미디"
+    },
+    {
+      "id": "mystery",
+      "label": "추리"
+    }
+  ],
   "kdf": {
     "name": "PBKDF2",
     "hash": "SHA-256",
@@ -17,7 +27,8 @@ window.WIFE_LIBRARY = /*LIB*/{
       "id": "five-anniversary",
       "file": "data/book-five-anniversary.js",
       "spine": "rose",
-      "added": ""
+      "added": "",
+      "category": "romance"
     },
     {
       "id": "dahaeng",
@@ -28,7 +39,8 @@ window.WIFE_LIBRARY = /*LIB*/{
       "preview": true,
       "previewLabel": "맛보기",
       "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
-      "moreField": "entry.1999629442"
+      "moreField": "entry.1999629442",
+      "category": "romance"
     },
     {
       "id": "marry-drowsy",
@@ -39,7 +51,8 @@ window.WIFE_LIBRARY = /*LIB*/{
       "preview": true,
       "previewLabel": "맛보기",
       "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
-      "moreField": "entry.1999629442"
+      "moreField": "entry.1999629442",
+      "category": "romance"
     },
     {
       "id": "mozong",
@@ -50,7 +63,8 @@ window.WIFE_LIBRARY = /*LIB*/{
       "preview": true,
       "previewLabel": "맛보기",
       "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
-      "moreField": "entry.1999629442"
+      "moreField": "entry.1999629442",
+      "category": "romance"
     },
     {
       "id": "gaozhi3",
@@ -61,7 +75,8 @@ window.WIFE_LIBRARY = /*LIB*/{
       "preview": true,
       "previewLabel": "맛보기",
       "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
-      "moreField": "entry.1999629442"
+      "moreField": "entry.1999629442",
+      "category": "mystery"
     },
     {
       "id": "qingming",
@@ -72,7 +87,8 @@ window.WIFE_LIBRARY = /*LIB*/{
       "preview": true,
       "previewLabel": "맛보기",
       "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
-      "moreField": "entry.1999629442"
+      "moreField": "entry.1999629442",
+      "category": "mystery"
     }
   ]
 }/*END*/;

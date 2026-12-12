@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=20261212b">
-<link rel="stylesheet" href="assets/preview.css?v=20261212">
+<link rel="stylesheet" href="assets/style.css?v=20261212c">
+<link rel="stylesheet" href="assets/preview.css?v=20261212b">
 </head>
 <body>
 
@@ -55,12 +55,41 @@
   <p class="lock-foot">찡뀸 전용 서재</p>
 </section>
 
-<!-- ───────────── 서가 ───────────── -->
+<!-- ───────────── 홈 (잠금을 풀면 처음 보이는 화면) ───────────── -->
+<section class="screen home-screen" id="homeScreen">
+  <div class="home-bg" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
+  </div>
+
+  <button class="lock-chip home-lock" id="btnHomeLock" aria-label="잠금">
+    <span>🔒</span> 잠금
+  </button>
+
+  <div class="home-inner">
+    <p class="home-mark">FOR 찡뀸</p>
+    <h1 class="home-title">찡찡이뀸만의 서재</h1>
+    <span class="home-orn" aria-hidden="true">❦</span>
+    <button class="home-enter" id="btnEnterShelf" type="button">
+      <span>서재 들어가기</span>
+      <span class="home-enter-arrow" aria-hidden="true">→</span>
+    </button>
+    <p class="home-lead">오늘은 어떤 이야기를 펼쳐 볼까</p>
+  </div>
+
+  <p class="home-foot">다른 소설 필요할 때 말해</p>
+</section>
+
+<!-- ───────────── 서재 (카테고리 + 책장) ───────────── -->
 <section class="screen shelf-screen" id="shelfScreen">
   <header class="shelf-head">
     <div class="shelf-head-row">
-      <div>
-        <h1 class="shelf-title">찡뀸이꺼</h1>
+      <button class="home-chip" id="btnHome" type="button">
+        <span class="arrow" aria-hidden="true">←</span> 홈
+      </button>
+      <div class="shelf-title-block">
+        <button class="shelf-title" id="btnHomeTitle" type="button" title="홈으로">찡뀸이꺼</button>
         <p class="shelf-sub">다른 소설 필요할 때 말해</p>
       </div>
       <button class="lock-chip" id="btnLock" aria-label="잠금">
@@ -68,15 +97,20 @@
       </button>
     </div>
     <div class="shelf-rule"></div>
-    <div class="shelf-label">
-      <span>서재</span>
-      <span id="shelfCount">0권</span>
-    </div>
   </header>
 
   <div class="shelf-body">
-    <div class="book-grid" id="bookGrid"></div>
-    <p class="shelf-note" id="shelfNote">새 소설은 여기 한 칸씩 늘어나</p>
+    <nav class="shelf-side" id="categoryNav" aria-label="카테고리"></nav>
+    <div class="shelf-main">
+      <div class="shelf-main-head">
+        <span class="shelf-cat-name" id="categoryName">로맨스, 코미디</span>
+        <span class="shelf-count" id="shelfCount">0권</span>
+      </div>
+      <div class="shelf-scroll">
+        <div class="book-grid" id="bookGrid"></div>
+        <p class="shelf-note" id="shelfNote">새 소설은 여기 한 칸씩 늘어나</p>
+      </div>
+    </div>
   </div>
 </section>
 

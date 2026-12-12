@@ -7,11 +7,14 @@
 
   const ui = {
     lockScreen: $('lockScreen'),
+    homeScreen: $('homeScreen'),
     shelfScreen: $('shelfScreen'),
     pinDots: $('pinDots'),
     pinMessage: $('pinMessage'),
     keypad: $('keypad'),
     bookGrid: $('bookGrid'),
+    categoryNav: $('categoryNav'),
+    categoryName: $('categoryName'),
     shelfCount: $('shelfCount'),
     shelfNote: $('shelfNote'),
     veil: $('veil'),
@@ -25,6 +28,14 @@
   const CACHE_TAG = String(Date.now());
   const loadedFiles = {};
   const books = []; // 해제된 책들 (encrypted → 복호화된 JSON)
+
+  // 카테고리 — data/library.js 의 categories 를 쓰고, 없으면 아래 기본값
+  const DEFAULT_CATEGORIES = [
+    { id: 'romance', label: '로맨스, 코미디' },
+    { id: 'mystery', label: '추리' }
+  ];
+  const ETC = { id: '__etc', label: '기타' }; // 카테고리를 정하지 않은 책이 있을 때만 나타남
+  let activeCategory = '';
 
   /* ── 작은 도구들 ─────────────────────────────────────── */
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,7 +51,14 @@
 
   function showScreen(name) {
     ui.lockScreen.classList.toggle('is-active', name === 'lock');
+    ui.homeScreen.classList.toggle('is-active', name === 'home');
     ui.shelfScreen.classList.toggle('is-active', name === 'shelf');
+  }
+
+  function showHome() {
+    if (Reader.isActive()) Reader.close();
+    ui.shelfScreen.classList.remove('is-active');
+    showScreen('home');
   }
 
   // 서재에 들어온 뒤에만 오늘의 한 마디(응원 팝업)를 부른다.
@@ -103,9 +121,74 @@
       if (!cipher) continue;
       const data = await WECrypto.decryptBook(key, cipher);
       data.spine = meta.spine || 'rose';
+      data.preview = !!meta.preview;
+      data.category = meta.category || '';
       books.push(data);
     }
     if (!books.length) throw new Error('no books');
+  }
+
+  /* ── 카테고리 ────────────────────────────────────────── */
+  function categoryList() {
+    const base = (Array.isArray(LIB.categories) && LIB.categories.length)
+      ? LIB.categories
+          .filter((c) => c && c.id)
+          .map((c) => ({ id: c.id, label: c.label || c.id }))
+      : DEFAULT_CATEGORIES.map((c) => ({ id: c.id, label: c.label }));
+    const known = new Set(base.map((c) => c.id));
+    const hasEtc = books.some((b) => !known.has(b.category));
+    return { list: hasEtc ? base.concat([ETC]) : base, known };
+  }
+
+  function booksIn(catId, known) {
+    return books.filter((b) =>
+      catId === ETC.id ? !known.has(b.category) : b.category === catId
+    );
+  }
+
+  // 맛보기가 아닌 일반(연재·완결) 소설을 먼저, 그다음에 맛보기.
+  // 같은 무리 안에서는 서가에 등록된 순서를 그대로 지킨다.
+  function sortForShelf(list) {
+    return list
+      .map((book, i) => ({ book, i }))
+      .sort((a, b) => {
+        const byPreview = (a.book.preview ? 1 : 0) - (b.book.preview ? 1 : 0);
+        return byPreview !== 0 ? byPreview : a.i - b.i;
+      })
+      .map((item) => item.book);
+  }
+
+  function renderCategories(cats, known) {
+    ui.categoryNav.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    cats.forEach((cat) => {
+      const count = booksIn(cat.id, known).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-btn' + (cat.id === activeCategory ? ' is-on' : '');
+      btn.setAttribute('data-cat', cat.id);
+      btn.setAttribute('aria-pressed', cat.id === activeCategory ? 'true' : 'false');
+
+      const label = document.createElement('span');
+      label.className = 'cat-label';
+      label.textContent = cat.label;
+
+      const badge = document.createElement('span');
+      badge.className = 'cat-count';
+      badge.textContent = count + '권';
+
+      btn.appendChild(label);
+      btn.appendChild(badge);
+      btn.addEventListener('click', () => {
+        if (activeCategory === cat.id) return;
+        activeCategory = cat.id;
+        renderShelf();
+        const scroll = ui.bookGrid.parentElement;
+        if (scroll) scroll.scrollTop = 0;
+      });
+      frag.appendChild(btn);
+    });
+    ui.categoryNav.appendChild(frag);
   }
 
   /* ── 서가 그리기 ─────────────────────────────────────── */
@@ -116,10 +199,22 @@
   }
 
   function renderShelf() {
+    const { list: cats, known } = categoryList();
+    if (!cats.some((c) => c.id === activeCategory)) {
+      activeCategory = cats.length ? cats[0].id : '';
+    }
+    renderCategories(cats, known);
+
+    const cat = cats.find((c) => c.id === activeCategory);
+    const list = sortForShelf(cat ? booksIn(cat.id, known) : books.slice());
+
+    ui.categoryName.textContent = cat ? cat.label : '서재';
+    ui.shelfCount.textContent = list.length + '권';
+
     ui.bookGrid.innerHTML = '';
     const frag = document.createDocumentFragment();
 
-    books.forEach((book, i) => {
+    list.forEach((book, i) => {
       const total = book.chapters.length;
       const saved = WEStore.progress.get(book.id);
       const percent = saved
@@ -166,10 +261,9 @@
     });
 
     ui.bookGrid.appendChild(frag);
-    ui.shelfCount.textContent = books.length + '권';
-    ui.shelfNote.textContent = books.length
-      ? '새 소설은 여기 한 칸씩 늘어나'
-      : '아직 책이 없어';
+    ui.shelfNote.textContent = !books.length
+      ? '아직 책이 없어'
+      : (list.length ? '새 소설은 여기 한 칸씩 늘어나' : '이 카테고리에는 아직 책이 없어');
   }
 
   function openBook(book, saved) {
@@ -183,6 +277,7 @@
     unlockKey = null;
     forgetCheer();
     Reader.close();
+    ui.homeScreen.classList.remove('is-active');
     ui.shelfScreen.classList.remove('is-active');
     ui.lockScreen.classList.add('is-active');
     clearPin();
@@ -216,7 +311,7 @@
       WEStore.unlock.set(await WECrypto.exportKey(key));
 
       renderShelf();
-      showScreen('shelf');
+      showScreen('home');
       clearPin();
       setMessage('', false);
       announceCheer(key);
@@ -241,7 +336,7 @@
       await openLibrary(key);
       unlockKey = key;
       renderShelf();
-      showScreen('shelf');
+      showScreen('home');
       announceCheer(key);
       return true;
     } catch (err) {
@@ -289,6 +384,14 @@
 
   /* ── 버튼들 ──────────────────────────────────────────── */
   $('btnLock').addEventListener('click', lockNow);
+  $('btnHomeLock').addEventListener('click', lockNow);
+
+  $('btnEnterShelf').addEventListener('click', () => {
+    showScreen('shelf');
+  });
+
+  $('btnHome').addEventListener('click', showHome);
+  $('btnHomeTitle').addEventListener('click', showHome);
 
   Reader.setExitHandler((opts) => {
     if (opts && opts.lock) {
@@ -296,7 +399,7 @@
       return;
     }
     renderShelf();
-    ui.shelfScreen.classList.add('is-active');
+    showScreen('shelf');
     announceCheer(unlockKey);
   });
 
