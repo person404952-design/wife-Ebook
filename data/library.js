@@ -40,6 +40,17 @@ window.WIFE_LIBRARY = /*LIB*/{
       "previewLabel": "맛보기",
       "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
       "moreField": "entry.1999629442"
+    },
+    {
+      "id": "mozong",
+      "file": "data/book-mozong.js",
+      "spine": "cocoa",
+      "added": "2026-12-12",
+      "title": "이혼 후, 나는 목 대표의 보물이 되었다",
+      "preview": true,
+      "previewLabel": "맛보기",
+      "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
+      "moreField": "entry.1999629442"
     }
   ]
 }/*END*/;
