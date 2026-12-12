@@ -190,6 +190,9 @@ window.WECheer = (function () {
 
     const text = textFor(cfg, key);
     if (!text) return false;
+    // 서가가 화면에 보일 때만 — 리더로 들어간 뒤에는 띄우지 않는다.
+    const shelf = document.getElementById('shelfScreen');
+    if (!shelf || !shelf.classList.contains('is-active')) return false;
     open(text, key);
     return true;
   }
