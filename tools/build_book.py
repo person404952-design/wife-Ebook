@@ -109,12 +109,18 @@ def main():
             )
         )
 
-    entry = {
-        "id": args.id,
-        "file": f"data/book-{args.id}.js",
-        "spine": args.spine,
-        "added": payload.get("added", ""),
-    }
+    # 같은 id 를 다시 올릴 때는 기존 항목의 설정(title·preview·moreUrl 등)을 지우지 않고
+    # 새 값만 덮어씁니다.
+    old = next((b for b in lib["books"] if b.get("id") == args.id), None)
+    entry = dict(old) if old else {}
+    entry.update(
+        {
+            "id": args.id,
+            "file": f"data/book-{args.id}.js",
+            "spine": args.spine,
+            "added": payload.get("added", "") or entry.get("added", ""),
+        }
+    )
     books = [b for b in lib["books"] if b["id"] != args.id]
     books.append(entry)
     lib["books"] = books
