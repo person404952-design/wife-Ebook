@@ -418,6 +418,21 @@ button {
   margin: 20px 0 0;
 }
 
+@media (min-width: 900px) {
+  .home-title {
+    font-size: 52px;
+  }
+  .home-enter {
+    max-width: 330px;
+    min-height: 68px;
+    font-size: 18.5px;
+  }
+  .home-lead {
+    font-size: 13.5px;
+    margin-top: 24px;
+  }
+}
+
 .home-foot {
   position: absolute;
   left: 0;
