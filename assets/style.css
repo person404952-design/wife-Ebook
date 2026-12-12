@@ -1132,3 +1132,154 @@ body.hud-open .hud-bottom {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════
+   ④ 오늘의 한 마디 — 매일 오후 12시 응원 팝업
+   ══════════════════════════════════════════════════════════ */
+.cheer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 24px) 22px calc(var(--safe-bottom) + 24px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.cheer.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cheer-dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(112% 80% at 50% 34%, rgba(64, 44, 37, 0.3) 0%, rgba(36, 24, 20, 0.58) 100%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.cheer-card {
+  position: relative;
+  width: 100%;
+  max-width: 338px;
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 48px);
+  overflow-y: auto;
+  padding: 34px 26px 22px;
+  border-radius: 22px;
+  text-align: center;
+  background:
+    radial-gradient(130% 90% at 50% -20%, #FFFCF6 0%, rgba(255, 252, 246, 0) 58%),
+    linear-gradient(168deg, #FDF8F0 0%, #F8EADF 100%);
+  border: 1px solid rgba(168, 92, 99, 0.16);
+  box-shadow: 0 26px 62px rgba(52, 32, 26, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transform: translateY(16px) scale(0.965);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cheer.show .cheer-card {
+  transform: translateY(0) scale(1);
+}
+
+.cheer-card::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 15px;
+  border: 1px solid rgba(168, 92, 99, 0.14);
+  pointer-events: none;
+}
+
+.cheer-seal {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(158deg, #C97F85 0%, #A85C63 70%);
+  color: #FFF7EE;
+  font-size: 15px;
+  line-height: 1;
+  box-shadow: 0 7px 16px rgba(140, 72, 78, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.cheer-from {
+  margin: 0 0 9px;
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  color: var(--rose);
+  opacity: 0.78;
+}
+
+.cheer-title {
+  margin: 0 0 15px;
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #35271F;
+}
+
+.cheer-body {
+  margin: 0 0 22px;
+  font-family: var(--serif);
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.9;
+  letter-spacing: -0.01em;
+  color: #54423A;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.cheer-done {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #B56A70 0%, #A85C63 100%);
+  color: #FFF8F0;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 18px rgba(146, 76, 82, 0.28);
+  transition: transform 0.12s ease, box-shadow 0.16s ease;
+}
+
+.cheer-done:active {
+  transform: translateY(1px) scale(0.99);
+  box-shadow: 0 4px 10px rgba(146, 76, 82, 0.24);
+}
+
+.cheer-done:focus-visible {
+  outline: 2px solid rgba(168, 92, 99, 0.55);
+  outline-offset: 3px;
+}
+
+@media (max-height: 640px) {
+  .cheer-card {
+    padding: 28px 22px 18px;
+  }
+  .cheer-body {
+    font-size: 14.5px;
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+  .cheer-title {
+    font-size: 19px;
+    margin-bottom: 12px;
+  }
+}

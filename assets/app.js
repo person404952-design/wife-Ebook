@@ -42,6 +42,12 @@
     ui.shelfScreen.classList.toggle('is-active', name === 'shelf');
   }
 
+  // 서재에 들어온 뒤에만 오늘의 한 마디(응원 팝업)를 부른다.
+  function announceCheer() {
+    if (!window.WECheer || typeof WECheer.maybeShow !== 'function') return;
+    WECheer.maybeShow().catch((err) => console.warn('응원 팝업을 띄우지 못했어', err));
+  }
+
   function setMessage(text, isWrong) {
     ui.pinMessage.textContent = text || '숫자 네 자리';
     ui.pinMessage.classList.toggle('wrong', !!isWrong);
@@ -203,6 +209,7 @@
       showScreen('shelf');
       clearPin();
       setMessage('', false);
+      announceCheer();
     } catch (err) {
       console.error(err);
       setMessage('서재를 열지 못했어. 새로고침 해줘', true);
@@ -224,6 +231,7 @@
       await openLibrary(key);
       renderShelf();
       showScreen('shelf');
+      announceCheer();
       return true;
     } catch (err) {
       console.warn('이전 열쇠로 열지 못했습니다.', err);
@@ -278,6 +286,7 @@
     }
     renderShelf();
     ui.shelfScreen.classList.add('is-active');
+    announceCheer();
   });
 
   /* ── 시작 ────────────────────────────────────────────── */
