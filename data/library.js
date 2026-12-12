@@ -29,6 +29,17 @@ window.WIFE_LIBRARY = /*LIB*/{
       "previewLabel": "맛보기",
       "moreUrl": "",
       "moreField": ""
+    },
+    {
+      "id": "marry-drowsy",
+      "file": "data/book-marry-drowsy.js",
+      "spine": "night",
+      "added": "2026-12-12",
+      "title": "결혼하고 싶어 잠 못 드는 밤",
+      "preview": true,
+      "previewLabel": "맛보기",
+      "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
+      "moreField": "entry.1999629442"
     }
   ]
 }/*END*/;
