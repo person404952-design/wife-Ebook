@@ -27,8 +27,8 @@ window.WIFE_LIBRARY = /*LIB*/{
       "title": "다행히 너를 만나서",
       "preview": true,
       "previewLabel": "맛보기",
-      "moreUrl": "",
-      "moreField": ""
+      "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
+      "moreField": "entry.1999629442"
     },
     {
       "id": "marry-drowsy",
