@@ -65,14 +65,14 @@
     yesBtn.onclick = null;
 
     if (cfg.moreUrl) {
-      bodyEl.textContent = '이 맛보기를 더 읽고 싶다고 호준 오빠에게 전할까요?';
+      bodyEl.textContent = '이 맛보기를 더 읽고 싶다고 호준이한테 전할까요?';
       yesBtn.textContent = '전할게요';
       yesBtn.disabled = false;
       yesBtn.style.display = '';
       sheet.querySelector('.ps-no').textContent = '다음에';
       yesBtn.onclick = function () { sendWish(entry, cfg); };
     } else {
-      bodyEl.textContent = '마음을 전하는 길을 아직 준비하고 있어. 조금만 기다려 줘. 호준 오빠가 곧 열어 줄 거야.';
+      bodyEl.textContent = '마음을 전하는 길을 아직 준비하고 있어. 조금만 기다려 줘. 호준이가 곧 열어 줄 거야.';
       yesBtn.style.display = 'none';
       sheet.querySelector('.ps-no').textContent = '알겠어';
     }
@@ -91,7 +91,7 @@
     if (!cfg.moreField) {
       // 어떤 책인지만 폼 주소에 실어 보낼 수 없는 경우 — 폼을 그대로 열어 준다.
       window.open(cfg.moreUrl, '_blank', 'noopener');
-      bodyEl.textContent = '열린 화면에서 한 번만 눌러 주면 호준 오빠에게 전해져.';
+      bodyEl.textContent = '열린 화면에서 한 번만 눌러 주면 호준이한테 전해져.';
       yesBtn.style.display = 'none';
       return;
     }
@@ -108,7 +108,7 @@
       body: data
     })
       .then(function () {
-        bodyEl.textContent = '전했어. 호준 오빠가 보고 다음 편을 준비할 거야 ♡';
+        bodyEl.textContent = '전했어. 호준이가 보고 다음 편을 준비할 거야 ♡';
         yesBtn.style.display = 'none';
         sheet.querySelector('.ps-no').textContent = '고마워';
         markWished(entry.id);
