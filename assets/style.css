@@ -350,7 +350,7 @@ button {
   text-indent: 0.42em;
   color: var(--rose);
   opacity: 0.78;
-  margin: 0 0 16px;
+  margin: 0 0 12px;
 }
 
 .home-title {
@@ -371,7 +371,7 @@ button {
   font-size: 15px;
   color: var(--rose);
   opacity: 0.5;
-  margin: 18px 0 22px;
+  margin: 0 0 16px;
 }
 
 .home-enter {
@@ -392,6 +392,7 @@ button {
   letter-spacing: -0.01em;
   box-shadow: 0 14px 30px rgba(140, 72, 78, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   transition: transform 0.13s ease, box-shadow 0.18s ease;
+  margin-top: 26px;
 }
 
 .home-enter:active {
@@ -426,6 +427,7 @@ button {
     max-width: 330px;
     min-height: 68px;
     font-size: 18.5px;
+    margin-top: 30px;
   }
   .home-lead {
     font-size: 13.5px;
