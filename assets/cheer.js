@@ -207,6 +207,8 @@ window.WECheer = (function () {
     hide(false); // 잠그면서 닫힌 팝업은 '오늘 봤음'으로 치지 않습니다.
     key = null;
     cfgPromise = null;
+    const body = $('cheerBody');
+    if (body) body.textContent = ''; // 화면에서도 문구를 지웁니다.
   }
 
   /* ── 부를 때: 서재가 열린 뒤 ────────────────────────── */
