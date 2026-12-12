@@ -20,6 +20,7 @@
 
   let pin = '';
   let busy = false;
+  let unlockKey = null; // 잠금을 풀며 만든 AES 열쇠 (응원 문구 복호화에도 씀)
   // 이 페이지를 연 시각 — 책 데이터 파일을 항상 새로 받게 하는 꼬리표
   const CACHE_TAG = String(Date.now());
   const loadedFiles = {};
@@ -43,9 +44,15 @@
   }
 
   // 서재에 들어온 뒤에만 오늘의 한 마디(응원 팝업)를 부른다.
-  function announceCheer() {
+  // 문구는 암호화되어 있어 잠금을 풀며 만든 열쇠를 넘겨야 풀립니다. (잠금 화면에서는 풀지 않음)
+  function announceCheer(key) {
     if (!window.WECheer || typeof WECheer.maybeShow !== 'function') return;
+    if (key) WECheer.unlock(key).catch((err) => console.warn('응원 문구를 풀지 못했어', err));
     WECheer.maybeShow().catch((err) => console.warn('응원 팝업을 띄우지 못했어', err));
+  }
+
+  function forgetCheer() {
+    if (window.WECheer && typeof WECheer.lock === 'function') WECheer.lock();
   }
 
   function setMessage(text, isWrong) {
@@ -173,6 +180,8 @@
   /* ── 잠금 ────────────────────────────────────────────── */
   function goLock(message) {
     books.length = 0;
+    unlockKey = null;
+    forgetCheer();
     Reader.close();
     ui.shelfScreen.classList.remove('is-active');
     ui.lockScreen.classList.add('is-active');
@@ -203,13 +212,14 @@
       await wait(120);
       const key = await WECrypto.deriveKey(entered, LIB.kdf);
       await openLibrary(key);
+      unlockKey = key;
       WEStore.unlock.set(await WECrypto.exportKey(key));
 
       renderShelf();
       showScreen('shelf');
       clearPin();
       setMessage('', false);
-      announceCheer();
+      announceCheer(key);
     } catch (err) {
       console.error(err);
       setMessage('서재를 열지 못했어. 새로고침 해줘', true);
@@ -229,9 +239,10 @@
       showVeil('서재를 여는 중');
       const key = await WECrypto.importKey(saved.k);
       await openLibrary(key);
+      unlockKey = key;
       renderShelf();
       showScreen('shelf');
-      announceCheer();
+      announceCheer(key);
       return true;
     } catch (err) {
       console.warn('이전 열쇠로 열지 못했습니다.', err);
@@ -286,7 +297,7 @@
     }
     renderShelf();
     ui.shelfScreen.classList.add('is-active');
-    announceCheer();
+    announceCheer(unlockKey);
   });
 
   /* ── 시작 ────────────────────────────────────────────── */

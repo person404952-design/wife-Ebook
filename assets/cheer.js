@@ -1,28 +1,23 @@
 /* ══════════════════════════════════════════════════════════
    WECheer — 오늘의 한 마디 (매일 오후 12시 응원 팝업)
-   · 잠금을 풀고 서재에 들어온 뒤에만 뜹니다. (잠금 화면에서는 뜨지 않음)
+   · 잠금을 풀고 서재에 들어온 뒤에만 뜹니다. (잠금 화면에서는 받지도 풀지도 않음)
    · 한국 시간 오후 12:00 이후, 하루 한 번만.
-   · 문구는 data/cheer.json 에서 읽습니다.
+   · 문구는 data/cheer.js 안에 책 본문과 같은 방식(PIN → PBKDF2 → AES-256-GCM)으로
+     암호화되어 있습니다. 평문 문구는 이 파일에도, 저장소 어디에도 없습니다.
        overrides["YYYY-MM-DD"]  → 그날 띄울 문구 (호준 님이 아침에 적는 자리)
        defaults                 → 날짜별 문구가 없을 때 anchor 날짜부터 하루씩 순환
+   · 잠금을 풀 때 WECheer.unlock(key) 로 열쇠를 받아 그때 복호화합니다.
    · 닫으면 오늘 날짜를 localStorage(we.cheer.v1)에 남겨 같은 날 다시 뜨지 않습니다.
    ══════════════════════════════════════════════════════════ */
 window.WECheer = (function () {
   const K_SEEN = 'we.cheer.v1';
-  const DATA_URL = 'data/cheer.json';
+  const DATA_SRC = 'data/cheer.js';
   const KST_MS = 9 * 60 * 60 * 1000; // Asia/Seoul
   const HOUR = 12;
 
-  // data/cheer.json 을 못 받아도 팝업이 뜨게 하는 기본 문구 (확정된 4개)
-  const FALLBACK = [
-    '[암호화되어 옮긴 문구]',
-    '[암호화되어 옮긴 문구]',
-    '[암호화되어 옮긴 문구]',
-    '[암호화되어 옮긴 문구]'
-  ];
-  const FALLBACK_ANCHOR = '2026-12-12';
-
-  let cfgPromise = null;
+  let key = null;            // PIN에서 만든 AES 열쇠 — 잠그면 버립니다.
+  let cfgPromise = null;     // 복호화된 문구 (잠그면 버립니다)
+  let dataPromise = null;    // data/cheer.js 스크립트 적재
   let showing = false;
   let todayKey = '';
   let lastFocus = null;
@@ -52,19 +47,41 @@ window.WECheer = (function () {
     return Math.round(Date.UTC(parts[0], parts[1] - 1, parts[2]) / 86400000);
   }
 
-  /* ── 문구 데이터 ────────────────────────────────────── */
+  /* ── 암호문 받기 ────────────────────────────────────── */
+  function loadBlob() {
+    if (window.WIFE_CHEER) return Promise.resolve(window.WIFE_CHEER);
+    if (dataPromise) return dataPromise;
+    const url = DATA_SRC + '?v=' + Date.now(); // 캐시에 남은 옛 암호문을 쓰지 않도록
+    dataPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = url;
+      s.onload = () => resolve(window.WIFE_CHEER || null);
+      s.onerror = () => reject(new Error('cheer data load failed: ' + url));
+      document.body.appendChild(s);
+    }).catch((err) => {
+      dataPromise = null; // 다음에 다시 시도
+      console.warn('응원 문구 파일을 받지 못했습니다.', err);
+      return null;
+    });
+    return dataPromise;
+  }
+
+  /* ── 문구 데이터 (복호화) ───────────────────────────── */
   function loadConfig() {
     if (cfgPromise) return cfgPromise;
-    const url = DATA_URL + '?v=' + Date.now(); // 캐시에 남은 옛 문구를 쓰지 않도록
-    const req = typeof fetch === 'function'
-      ? fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null))
-      : Promise.resolve(null);
-    cfgPromise = req
-      .catch((err) => {
-        console.warn('응원 문구를 받지 못해 기본 문구로 띄웁니다.', err);
-        return null;
+    if (!key) return Promise.resolve(null);   // 아직 잠금 상태 — 아무것도 풀지 않음
+    const k = key;
+    cfgPromise = loadBlob()
+      .then((blob) => {
+        if (!blob) return null;
+        if (!window.WECrypto || typeof WECrypto.decryptJSON !== 'function') return null;
+        return WECrypto.decryptJSON(k, blob);
       })
-      .then(normalize);
+      .then(normalize)
+      .catch((err) => {
+        console.warn('응원 문구를 풀지 못했습니다.', err);
+        return null;
+      });
     return cfgPromise;
   }
 
@@ -81,9 +98,9 @@ window.WECheer = (function () {
       });
     }
     return {
-      defaults: list.length ? list : FALLBACK.slice(),
+      defaults: list,
       overrides: overrides,
-      anchor: /^\d{4}-\d{2}-\d{2}$/.test(src.anchor || '') ? src.anchor : FALLBACK_ANCHOR
+      anchor: /^\d{4}-\d{2}-\d{2}$/.test(src.anchor || '') ? src.anchor : ''
     };
   }
 
@@ -91,7 +108,8 @@ window.WECheer = (function () {
     if (cfg.overrides[key]) return cfg.overrides[key];
     const n = cfg.defaults.length;
     if (!n) return '';
-    let i = (dayNumber(key) - dayNumber(cfg.anchor)) % n;
+    const base = cfg.anchor ? dayNumber(cfg.anchor) : 0;
+    let i = (dayNumber(key) - base) % n;
     if (i < 0) i += n;
     return cfg.defaults[i];
   }
@@ -154,7 +172,7 @@ window.WECheer = (function () {
     });
   }
 
-  function close() {
+  function hide(mark) {
     if (!showing) return;
     const modal = $('cheerModal');
     showing = false;
@@ -162,7 +180,7 @@ window.WECheer = (function () {
       modal.classList.remove('show');
       modal.setAttribute('aria-hidden', 'true');
     }
-    if (todayKey) markSeen(todayKey);
+    if (mark && todayKey) markSeen(todayKey);
     todayKey = '';
     if (lastFocus && typeof lastFocus.focus === 'function') {
       try {
@@ -170,6 +188,25 @@ window.WECheer = (function () {
       } catch (e) {}
     }
     lastFocus = null;
+  }
+
+  function close() {
+    hide(true);
+  }
+
+  /* ── 잠금 풀 때 / 잠글 때 ───────────────────────────── */
+  /** 잠금을 푼 직후에만 부릅니다. 열쇠로 문구를 풀어 둡니다. */
+  function unlock(aesKey) {
+    key = aesKey || null;
+    cfgPromise = null;
+    return loadConfig();
+  }
+
+  /** 잠글 때: 열쇠와 풀어 둔 문구를 모두 버립니다. */
+  function lock() {
+    hide(false); // 잠그면서 닫힌 팝업은 '오늘 봤음'으로 치지 않습니다.
+    key = null;
+    cfgPromise = null;
   }
 
   /* ── 부를 때: 서재가 열린 뒤 ────────────────────────── */
@@ -181,6 +218,7 @@ window.WECheer = (function () {
     if (seenOn(key)) return false;           // 오늘 이미 닫았음
 
     const cfg = await loadConfig();
+    if (!cfg) return false;                  // 잠겨 있거나 문구를 못 풀었음
 
     if (showing) return false;
     const again = kst();
@@ -203,11 +241,12 @@ window.WECheer = (function () {
     const key = keyOf(p);
     const cfg = await loadConfig();
     return {
+      unlocked: !!cfg,
       hour: p.h,
       key: key,
-      text: textFor(cfg, key),
+      text: cfg ? textFor(cfg, key) : '',
       seen: seenOn(key),
-      eligible: p.h >= HOUR && !seenOn(key)
+      eligible: !!cfg && p.h >= HOUR && !seenOn(key)
     };
   }
 
@@ -217,5 +256,5 @@ window.WECheer = (function () {
     bind();
   }
 
-  return { maybeShow: maybeShow, close: close, inspect: inspect };
+  return { unlock: unlock, lock: lock, maybeShow: maybeShow, close: close, inspect: inspect };
 })();

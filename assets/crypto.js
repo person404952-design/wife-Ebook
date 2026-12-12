@@ -82,14 +82,19 @@ window.WECrypto = (function () {
     return crypto.subtle.importKey('raw', b64ToBytes(b64), { name: 'AES-GCM' }, true, ['decrypt']);
   }
 
-  /** 암호문 한 권 풀기 → 책 JSON */
-  async function decryptBook(key, blob) {
+  /** 암호문 하나 풀기 → JSON (책 본문·응원 문구 공통) */
+  async function decryptJSON(key, blob) {
     const plain = await crypto.subtle.decrypt(
       { name: 'AES-GCM', iv: b64ToBytes(blob.iv), tagLength: 128 },
       key,
       b64ToBytes(blob.ct)
     );
     return JSON.parse(dec.decode(plain));
+  }
+
+  /** 암호문 한 권 풀기 → 책 JSON */
+  async function decryptBook(key, blob) {
+    return decryptJSON(key, blob);
   }
 
   return {
@@ -101,6 +106,7 @@ window.WECrypto = (function () {
     deriveKey,
     exportKey,
     importKey,
+    decryptJSON,
     decryptBook
   };
 })();
