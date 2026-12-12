@@ -51,6 +51,17 @@ window.WIFE_LIBRARY = /*LIB*/{
       "previewLabel": "맛보기",
       "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
       "moreField": "entry.1999629442"
+    },
+    {
+      "id": "gaozhi3",
+      "file": "data/book-gaozhi3.js",
+      "spine": "sage",
+      "added": "2026-12-12",
+      "title": "고지능 범죄 3 : 물리 교사의 시공간 트릭",
+      "preview": true,
+      "previewLabel": "맛보기",
+      "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
+      "moreField": "entry.1999629442"
     }
   ]
 }/*END*/;
