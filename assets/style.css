@@ -666,6 +666,21 @@ button.shelf-title:active {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 92, 99, 0.28) transparent;
+}
+
+.shelf-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.shelf-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.shelf-scroll::-webkit-scrollbar-thumb {
+  background: rgba(168, 92, 99, 0.26);
+  border-radius: 99px;
 }
 
 .book-grid {
