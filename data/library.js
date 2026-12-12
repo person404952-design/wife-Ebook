@@ -89,6 +89,13 @@ window.WIFE_LIBRARY = /*LIB*/{
       "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
       "moreField": "entry.1999629442",
       "category": "mystery"
+    },
+    {
+      "id": "end-believed",
+      "file": "data/book-end-believed.js",
+      "spine": "wine",
+      "added": "2026-12-12",
+      "category": "romance"
     }
   ]
 }/*END*/;
