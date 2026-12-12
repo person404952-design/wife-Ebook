@@ -90,3 +90,30 @@ python3 tools/build_book.py --input 새책.json --id sae-soseol --spine sage --p
 `--spine` 은 표지 색입니다: `rose`, `sage`, `night`, `cocoa`, `lilac`
 
 3. `data/book-<id>.js` 와 `data/library.js` 를 커밋해서 올리면 서가에 새 책이 한 칸 생깁니다.
+
+## 맛보기 책 표시 (표지 배지 · 더 읽고 싶어요)
+
+완결작과 구분되는 맛보기 책은 `data/library.js` 의 책 항목에 아래 값을 넣으면,
+`assets/preview.js` 가 서가 카드에 **표지 `맛보기` 배지**와 **"더 읽고 싶어요 ♡" 버튼**을 붙입니다.
+(app.js 는 건드리지 않습니다. 책을 여러 권 동시에 추가해도 서로 겹치지 않습니다.)
+
+```json
+{
+  "id": "dahaeng",
+  "file": "data/book-dahaeng.js",
+  "spine": "lilac",
+  "title": "다행히 너를 만나서",
+  "preview": true,
+  "previewLabel": "맛보기",
+  "moreUrl": "",
+  "moreField": ""
+}
+```
+
+- `title` 은 서가 카드를 찾는 데 씁니다(책 본문의 제목과 같게).
+- `moreUrl` 에 Google Forms 응답 주소(`…/viewform`)를 넣고 `moreField` 에 그 폼의 문항 이름
+  (예: `entry.123456789`)을 넣으면, 버튼을 눌렀을 때 책 제목이 그 폼으로 전송됩니다.
+- `moreUrl` 이 비어 있으면 버튼은 "아직 준비 중" 안내를 보여 줍니다.
+- 여러 맛보기 책이 같은 폼을 쓰려면 `library.js` 최상위에 `"preview": { "moreUrl": "…", "moreField": "…" }`
+  를 한 번만 두면 됩니다(책 항목에 값이 있으면 그쪽이 우선).
+

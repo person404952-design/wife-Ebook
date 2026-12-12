@@ -18,6 +18,17 @@ window.WIFE_LIBRARY = /*LIB*/{
       "file": "data/book-five-anniversary.js",
       "spine": "rose",
       "added": ""
+    },
+    {
+      "id": "dahaeng",
+      "file": "data/book-dahaeng.js",
+      "spine": "lilac",
+      "added": "2026-12-12",
+      "title": "다행히 너를 만나서",
+      "preview": true,
+      "previewLabel": "맛보기",
+      "moreUrl": "",
+      "moreField": ""
     }
   ]
 }/*END*/;
