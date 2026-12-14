@@ -94,8 +94,8 @@ window.WIFE_LIBRARY = /*LIB*/{
       "id": "end-believed",
       "file": "data/book-end-believed.js",
       "spine": "wine",
-      "added": "2026-12-12",
-      "range": "23화 ~ 99화",
+      "added": "2026-12-14",
+      "range": "23화 ~ 150화",
       "category": "romance"
     }
   ]
