@@ -95,7 +95,7 @@ window.WIFE_LIBRARY = /*LIB*/{
       "file": "data/book-end-believed.js",
       "spine": "wine",
       "added": "2026-12-14",
-      "range": "23화 ~ 199화",
+      "range": "23화 ~ 228화 (완결)",
       "category": "romance"
     }
   ]
