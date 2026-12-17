@@ -97,6 +97,13 @@ window.WIFE_LIBRARY = /*LIB*/{
       "added": "2026-12-14",
       "range": "23화 ~ 228화 (완결)",
       "category": "romance"
+    },
+    {
+      "id": "turning-point",
+      "file": "data/book-turning-point.js",
+      "spine": "night",
+      "added": "2026-12-17",
+      "category": "romance"
     }
   ]
 }/*END*/;
