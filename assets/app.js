@@ -9,9 +9,12 @@
     lockScreen: $('lockScreen'),
     homeScreen: $('homeScreen'),
     shelfScreen: $('shelfScreen'),
-    pinDots: $('pinDots'),
+    lockForm: $('lockForm'),
+    pwField: $('pwField'),
+    pwInput: $('pwInput'),
+    pwToggle: $('pwToggle'),
+    pwSubmit: $('pwSubmit'),
     pinMessage: $('pinMessage'),
-    keypad: $('keypad'),
     bookGrid: $('bookGrid'),
     categoryNav: $('categoryNav'),
     categoryName: $('categoryName'),
@@ -21,7 +24,7 @@
     veilText: $('veilText')
   };
 
-  let pin = '';
+  const MSG_DEFAULT = '비밀번호를 입력해 주세요';
   let busy = false;
   let unlockKey = null; // 잠금을 풀며 만든 AES 열쇠 (응원 문구 복호화에도 씀)
   // 이 페이지를 연 시각 — 책 데이터 파일을 항상 새로 받게 하는 꼬리표
@@ -74,18 +77,32 @@
   }
 
   function setMessage(text, isWrong) {
-    ui.pinMessage.textContent = text || '숫자 네 자리';
+    ui.pinMessage.textContent = text || MSG_DEFAULT;
     ui.pinMessage.classList.toggle('wrong', !!isWrong);
   }
 
-  function paintDots() {
-    const dots = ui.pinDots.querySelectorAll('i');
-    dots.forEach((d, i) => d.classList.toggle('on', i < pin.length));
+  function clearPin() {
+    ui.pwInput.value = '';
   }
 
-  function clearPin() {
-    pin = '';
-    paintDots();
+  function shakeField() {
+    ui.pwField.classList.remove('shake');
+    void ui.pwField.offsetWidth; // 다시 틀렸을 때도 흔들림이 재생되도록
+    ui.pwField.classList.add('shake');
+  }
+
+  function setPasswordVisible(show) {
+    ui.pwInput.type = show ? 'text' : 'password';
+    ui.pwToggle.textContent = show ? '숨기기' : '보기';
+    ui.pwToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+    ui.pwToggle.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+  }
+
+  function setFormBusy(on) {
+    ui.pwInput.disabled = on;
+    ui.pwToggle.disabled = on;
+    ui.pwSubmit.disabled = on;
+    ui.lockForm.setAttribute('aria-busy', on ? 'true' : 'false');
   }
 
   function withCacheBust(src) {
@@ -281,7 +298,10 @@
     ui.shelfScreen.classList.remove('is-active');
     ui.lockScreen.classList.add('is-active');
     clearPin();
-    setMessage(message || '숫자 네 자리', false);
+    setPasswordVisible(false);
+    ui.pwField.classList.remove('is-wrong', 'shake');
+    setMessage(message || MSG_DEFAULT, false);
+    setTimeout(() => ui.pwInput.focus(), 60);
   }
 
   function lockNow() {
@@ -292,14 +312,16 @@
   async function tryUnlock(entered) {
     if (busy) return;
     busy = true;
-    ui.keypad.style.pointerEvents = 'none';
+    setFormBusy(true);
+    ui.pwField.classList.remove('is-wrong', 'shake');
     try {
       const ok = await WECrypto.checkPin(entered, LIB.pinHash);
       if (!ok) {
-        ui.pinDots.classList.add('shake');
+        shakeField();
+        ui.pwField.classList.add('is-wrong');
         setMessage('비밀번호가 달라', true);
-        setTimeout(() => ui.pinDots.classList.remove('shake'), 460);
-        setTimeout(clearPin, 380);
+        clearPin();
+        setTimeout(() => ui.pwField.classList.remove('shake'), 460);
         return;
       }
 
@@ -313,6 +335,7 @@
       renderShelf();
       showScreen('home');
       clearPin();
+      setPasswordVisible(false);
       setMessage('', false);
       announceCheer(key);
     } catch (err) {
@@ -321,8 +344,9 @@
       clearPin();
     } finally {
       busy = false;
-      ui.keypad.style.pointerEvents = '';
+      setFormBusy(false);
       hideVeil();
+      if (ui.lockScreen.classList.contains('is-active')) ui.pwInput.focus();
     }
   }
 
@@ -348,38 +372,38 @@
     }
   }
 
-  /* ── 키패드 ──────────────────────────────────────────── */
-  function pressKey(k) {
+  /* ── 비밀번호 입력 ───────────────────────────────────── */
+  ui.lockForm.addEventListener('submit', (e) => {
+    e.preventDefault();
     if (busy) return;
-    if (k === 'back') {
-      pin = pin.slice(0, -1);
-      paintDots();
-      setMessage('', false);
+    const entered = ui.pwInput.value;
+    if (!entered) {
+      shakeField();
+      ui.pwField.classList.add('is-wrong');
+      setMessage('비밀번호를 입력해 주세요', true);
+      setTimeout(() => ui.pwField.classList.remove('shake'), 460);
+      ui.pwInput.focus();
       return;
     }
-    if (!/^[0-9]$/.test(k)) return;
-    if (pin.length >= 4) return;
-    pin += k;
-    paintDots();
-    if (pin.length === 4) {
-      const entered = pin;
-      setTimeout(() => tryUnlock(entered), 90);
-    }
-  }
-
-  ui.keypad.addEventListener('click', (e) => {
-    const btn = e.target.closest('.key');
-    if (!btn) return;
-    pressKey(btn.dataset.k);
+    tryUnlock(entered);
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (!ui.lockScreen.classList.contains('is-active')) return;
-    if (/^[0-9]$/.test(e.key)) pressKey(e.key);
-    else if (e.key === 'Backspace') {
-      e.preventDefault();
-      pressKey('back');
+  ui.pwInput.addEventListener('input', () => {
+    if (ui.pwField.classList.contains('is-wrong')) {
+      ui.pwField.classList.remove('is-wrong');
+      if (ui.pinMessage.classList.contains('wrong')) setMessage('', false);
     }
+  });
+
+  ui.pwToggle.addEventListener('click', () => {
+    if (busy) return;
+    const show = ui.pwInput.type === 'password';
+    setPasswordVisible(show);
+    ui.pwInput.focus();
+    const end = ui.pwInput.value.length;
+    try {
+      ui.pwInput.setSelectionRange(end, end);
+    } catch (err) {}
   });
 
   /* ── 버튼들 ──────────────────────────────────────────── */
@@ -414,10 +438,12 @@
       return;
     }
     restoreSession().then((opened) => {
-      if (!opened) showScreen('lock');
+      if (!opened) {
+        showScreen('lock');
+        ui.pwInput.focus();
+      }
     });
   }
 
-  paintDots();
   boot();
 })();

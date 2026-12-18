@@ -21,7 +21,7 @@ window.WIFE_LIBRARY = /*LIB*/{
     "iterations": 150000,
     "salt": "xlo/sNlcbN9CdEU5r8Fxhg=="
   },
-  "pinHash": "6a6061931ae635252cd4b2b69f5ad0f5d4407e31de94a955fc439d9346342c28",
+  "pinHash": "81c9de406b0cf501caf4439a472ea88c74b37f9fb27d59838f3bee42e5dd4b32",
   "books": [
     {
       "id": "five-anniversary",

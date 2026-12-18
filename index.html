@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=20261212f">
-<link rel="stylesheet" href="assets/preview.css?v=20261212b">
+<link rel="stylesheet" href="assets/style.css?v=20261218a">
+<link rel="stylesheet" href="assets/preview.css?v=20261218a">
 </head>
 <body>
 
@@ -31,25 +31,27 @@
     <h1 class="lock-title">찡뀸이꺼</h1>
     <p class="lock-sub">다른 소설 필요할 때 말해</p>
 
-    <div class="pin-dots" id="pinDots">
-      <i></i><i></i><i></i><i></i>
-    </div>
-    <p class="pin-message" id="pinMessage">숫자 네 자리</p>
-
-    <div class="keypad" id="keypad">
-      <button class="key" data-k="1">1</button>
-      <button class="key" data-k="2">2</button>
-      <button class="key" data-k="3">3</button>
-      <button class="key" data-k="4">4</button>
-      <button class="key" data-k="5">5</button>
-      <button class="key" data-k="6">6</button>
-      <button class="key" data-k="7">7</button>
-      <button class="key" data-k="8">8</button>
-      <button class="key" data-k="9">9</button>
-      <button class="key key-ghost" data-k="" aria-hidden="true" tabindex="-1"></button>
-      <button class="key" data-k="0">0</button>
-      <button class="key key-fn" data-k="back" aria-label="지우기">⌫</button>
-    </div>
+    <form class="lock-form" id="lockForm" autocomplete="off" novalidate>
+      <div class="pw-field" id="pwField">
+        <input
+          class="pw-input"
+          id="pwInput"
+          name="password"
+          type="password"
+          placeholder="비밀번호"
+          aria-label="서재 비밀번호"
+          aria-describedby="pinMessage"
+          autocomplete="current-password"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="go"
+        >
+        <button class="pw-toggle" id="pwToggle" type="button" aria-label="비밀번호 보기" aria-pressed="false">보기</button>
+      </div>
+      <p class="pin-message" id="pinMessage" role="status" aria-live="polite">비밀번호를 입력해 주세요</p>
+      <button class="pw-submit" id="pwSubmit" type="submit">열기</button>
+    </form>
   </div>
 
   <p class="lock-foot">찡뀸 전용 서재</p>

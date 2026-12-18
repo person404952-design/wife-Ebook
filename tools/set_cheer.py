@@ -6,6 +6,7 @@
 build/cheer.json (git 에 올라가지 않음)에만 있습니다.
 
 사용 예
+    WIFE_EBOOK_PASSWORD='<비밀번호>' python3 tools/set_cheer.py --text "오늘 아침에 적어 준 문구"
     python3 tools/set_cheer.py --text "오늘 아침에 적어 준 문구" --pin <비밀번호>
     python3 tools/set_cheer.py --date 2026-12-13 --text "내일 문구"
     python3 tools/set_cheer.py --text "..." --dry-run     # 파일만 고치고 커밋은 하지 않음
@@ -216,7 +217,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', default=today_kst(), help='YYYY-MM-DD (기본: 한국 시간 오늘)')
     ap.add_argument('--text', help='그날 띄울 문구 (생략하면 다시 암호화만)')
-    ap.add_argument('--pin', help='서재 비밀번호 (열쇠를 처음 만들거나 바꿀 때만)')
+    ap.add_argument('--pin', help='서재 비밀번호 (생략하면 환경변수 WIFE_EBOOK_PASSWORD)')
     ap.add_argument('--import', dest='do_import', action='store_true',
                     help='옛 평문 data/cheer.json 을 build/cheer.json 으로 옮겨 옴')
     ap.add_argument('--dry-run', action='store_true', help='파일만 고치고 커밋하지 않음')
@@ -224,7 +225,8 @@ def main():
     args = ap.parse_args()
 
     lib = read_library()
-    key = get_key(lib, (args.pin or '').strip() or None)
+    pin = (args.pin or os.environ.get('WIFE_EBOOK_PASSWORD') or '').strip() or None
+    key = get_key(lib, pin)
 
     when = (args.date or '').strip()
     try:
