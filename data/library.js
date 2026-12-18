@@ -103,7 +103,8 @@ window.WIFE_LIBRARY = /*LIB*/{
       "file": "data/book-turning-point.js",
       "spine": "night",
       "added": "2026-12-17",
-      "category": "romance"
+      "category": "romance",
+      "range": "13화 ~ 130화"
     }
   ]
 }/*END*/;
