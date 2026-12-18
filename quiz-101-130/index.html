@@ -451,6 +451,44 @@
   }
   .copy-btn:active { transform: scale(0.985); }
   .copy-btn:focus-visible { outline: 2px solid rgba(47, 93, 80, 0.55); outline-offset: 2px; }
+  .foot-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .sync-status { font-size: 11.5px; font-weight: 600; color: var(--accent); letter-spacing: -0.01em; }
+  .sync-status.warn { color: #B0563F; }
+  .foot-actions { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  .copy-btn.secondary {
+    background: var(--card);
+    color: var(--rose-deep);
+    border: 1px solid rgba(168, 92, 99, 0.38);
+    box-shadow: var(--shadow-sm);
+  }
+  .submit-btn {
+    background: linear-gradient(160deg, #3D7466 0%, #2F5D50 60%, #244A40 100%);
+    box-shadow: 0 8px 20px rgba(36, 74, 64, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .submit-btn.done {
+    background: linear-gradient(160deg, #5C8B7D 0%, #48756A 100%);
+  }
+  .submit-btn:disabled { opacity: 0.6; }
+  @media (max-width: 560px) {
+    .foot-inner { flex-wrap: wrap; }
+    .foot-actions { width: 100%; margin-left: 0; }
+    .foot-actions .copy-btn { flex: 1; padding: 11px 10px; font-size: 13.5px; }
+  }
+
+  .submit-note {
+    display: none;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(47, 93, 80, 0.25);
+    color: var(--accent-deep);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .submit-note.show { display: block; }
+  .submit-note small { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 500; color: #4E6E64; }
 
   /* ── 토스트 ─────────────────────────────────────────────── */
   .toast {
@@ -631,7 +669,12 @@
       <div class="intro">
         101~130화 번역에서 표현·어휘뿐 아니라 어순·수식어가 헷갈리는 <b>문맥·어순</b> 항목까지 61개 모았어.
         문항마다 <b>✏️ 직접 입력</b> 칸도 있으니 마음에 드는 표현이 없으면 직접 적어 줘.
-        고른 건 이 브라우저에 자동 저장되고, 다 고르면 아래 <b>결과 복사하기</b>를 눌러 카톡으로 보내 줘!
+        고른 건 이 브라우저에 자동 저장되고 서버에도 자동으로 저장돼.
+        다 고르면 아래 <b>서버에 제출하기</b>를 눌러 줘! (카톡으로도 보내려면 <b>결과 복사하기</b>)
+      </div>
+      <div class="submit-note" id="submitNote" role="status" aria-live="polite">
+        ✅ 제출 완료! 이제 올데이가 바로 확인하고 반영할 수 있어요
+        <small>제출한 뒤에도 답을 바꾸면 서버에 자동으로 다시 저장돼.</small>
       </div>
       <div id="list"></div>
     </div>
@@ -639,8 +682,14 @@
 
   <footer class="quiz-foot">
     <div class="foot-inner">
-      <span class="foot-status" id="foot-stat">0개 선택 완료</span>
-      <button class="copy-btn" id="btnCopy" type="button">결과 복사하기</button>
+      <div class="foot-info">
+        <span class="foot-status" id="foot-stat">0개 선택 완료</span>
+        <span class="sync-status" id="syncStat" role="status" aria-live="polite">☁️ 서버 대기 중</span>
+      </div>
+      <div class="foot-actions">
+        <button class="copy-btn secondary" id="btnCopy" type="button">결과 복사하기</button>
+        <button class="copy-btn submit-btn" id="btnSubmit" type="button">서버에 제출하기</button>
+      </div>
     </div>
   </footer>
 </section>
@@ -677,6 +726,7 @@
   const LS_KEY = 'tp101130_share_key';
   const LS_CHOICE = 'tp101130_share_choice_';
   const LS_CUSTOM = 'tp101130_share_custom_';
+  const LS_CHANGED = 'tp101130_share_changed_at';
 
   const enc = new TextEncoder();
   const dec = new TextDecoder();
@@ -808,6 +858,226 @@
     $('quizMain').scrollTop = 0;
   }
 
+  /* ── 서버 저장 (Firebase Firestore) ──────────────────────
+     · 공개 페이지이므로 firebaseConfig(웹 앱 공개 설정값)만 담습니다.
+     · 잠금을 풀면 익명 로그인(signInAnonymously) 후
+       quiz_responses/tp-101-130 문서를 읽어 동기화하고,
+       답을 고를 때마다 passHash 와 함께 자동 저장합니다.
+     · Firestore 보안 규칙: request.auth != null 이고 문서의 passHash 가
+       서재 pinHash(비밀번호의 SHA-256 해시)와 같을 때만 읽기/쓰기 허용.
+       → 비밀번호를 아는 사람만 서버 기록을 읽고 쓸 수 있어요.
+  ─────────────────────────────────────────────────────────── */
+  const LIB_UNLOCK_KEY = 'we.unlock.v1'; // 서재(wife-Ebook)와 공유하는 잠금 해제 열쇠
+  const QUIZ_ID = 'tp-101-130';
+  const CLOUD_COLLECTION = 'quiz_responses';
+  const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.12.5/';
+  const FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyBuaavCQZHT0-qIbl9PenIsNd0xgovQh7w',
+    authDomain: 'jjinggwin-seojae.firebaseapp.com',
+    projectId: 'jjinggwin-seojae',
+    storageBucket: 'jjinggwin-seojae.firebasestorage.app',
+    messagingSenderId: '381324999004',
+    appId: '1:381324999004:web:cc4fb8431f1e015a20e999'
+  };
+
+  const cloud = {
+    init: null,        // Firebase 초기화 Promise
+    connected: false,  // 서버와 이야기되는 상태
+    submitted: false,  // 서버에 '제출 완료'로 저장됐는지
+    saving: false,
+    pending: false,    // 저장 중에 들어온 저장 요청
+    saveTimer: null,
+    lastSavedAt: null
+  };
+
+  function setSyncStatus(text, warn) {
+    const el = $('syncStat');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('warn', !!warn);
+  }
+  function timeLabel(d) {
+    const t = d || new Date();
+    return String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+  }
+  function showSubmitNote(on) {
+    const el = $('submitNote');
+    if (el) el.classList.toggle('show', !!on);
+  }
+  function updateSubmitButton() {
+    const btn = $('btnSubmit');
+    if (!btn) return;
+    btn.textContent = cloud.submitted ? '✅ 제출 완료 · 다시 제출하기' : '서버에 제출하기';
+    btn.classList.toggle('done', !!cloud.submitted);
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('script load failed: ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  function getCloudDb() {
+    if (cloud.init) return cloud.init;
+    cloud.init = (async () => {
+      if (!window.firebase) {
+        await loadScriptOnce(FIREBASE_SDK + 'firebase-app-compat.js');
+        await loadScriptOnce(FIREBASE_SDK + 'firebase-auth-compat.js');
+        await loadScriptOnce(FIREBASE_SDK + 'firebase-firestore-compat.js');
+      }
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      const auth = firebase.auth();
+      if (!auth.currentUser) await auth.signInAnonymously();
+      return firebase.firestore();
+    })();
+    cloud.init.catch(() => { cloud.init = null; });
+    return cloud.init;
+  }
+
+  function collectAnswers() {
+    const answers = {};
+    const custom = {};
+    for (const q of QUESTIONS) {
+      const v = lsGet(choiceKey(q.id));
+      if (v) answers[String(q.id)] = String(v);
+      const c = lsGet(customKey(q.id));
+      if (c) custom[String(q.id)] = c;
+    }
+    return { answers, custom };
+  }
+
+  async function pushToCloud(isSubmit) {
+    if (cloud.saving) { cloud.pending = cloud.pending || !!isSubmit; return; }
+    cloud.saving = true;
+    try {
+      const db = await getCloudDb();
+      cloud.connected = true;
+      const { answers, custom } = collectAnswers();
+      const FieldValue = firebase.firestore.FieldValue;
+      const payload = {
+        passHash: DATA.pinHash,
+        answers: answers,
+        custom: custom,
+        total: QUESTIONS.length,
+        answeredCount: countDone(),
+        submitted: !!(cloud.submitted || isSubmit),
+        updatedAt: FieldValue.serverTimestamp()
+      };
+      if (isSubmit) payload.submittedAt = FieldValue.serverTimestamp();
+      await db.collection(CLOUD_COLLECTION).doc(QUIZ_ID).set(payload, { merge: true });
+      cloud.lastSavedAt = new Date();
+      if (isSubmit) {
+        cloud.submitted = true;
+        showSubmitNote(true);
+        setSyncStatus('✅ 서버에 제출 완료 · ' + timeLabel(cloud.lastSavedAt));
+        showToast('제출 완료! 이제 올데이가 바로 확인하고 반영할 수 있어요');
+      } else if (cloud.submitted) {
+        setSyncStatus('✅ 서버에 제출 완료 (수정본 저장 ' + timeLabel(cloud.lastSavedAt) + ')');
+      } else {
+        setSyncStatus('☁️ 서버에 자동 저장됨 · ' + timeLabel(cloud.lastSavedAt));
+      }
+      updateSubmitButton();
+    } catch (err) {
+      console.warn('서버 저장 실패', err);
+      cloud.connected = false;
+      setSyncStatus('⚠️ 서버에 저장하지 못했어요 — 이 브라우저에는 저장돼요', true);
+      if (isSubmit) showToast('서버에 연결하지 못했어요. 잠시 후 다시 눌러 줘');
+    } finally {
+      cloud.saving = false;
+      if (cloud.pending) {
+        const again = cloud.pending;
+        cloud.pending = false;
+        pushToCloud(again);
+      }
+    }
+  }
+
+  function scheduleCloudSave() {
+    if (!cloud.connected) return;
+    setSyncStatus('☁️ 서버에 저장 중…');
+    clearTimeout(cloud.saveTimer);
+    cloud.saveTimer = setTimeout(() => { cloud.saveTimer = null; pushToCloud(false); }, 700);
+  }
+
+  function onAnswerChanged() {
+    lsSet(LS_CHANGED, String(Date.now()));
+    scheduleCloudSave();
+  }
+
+  async function pullFromCloud() {
+    setSyncStatus('☁️ 서버 연결 중…');
+    const db = await getCloudDb();
+    cloud.connected = true;
+    const snap = await db.collection(CLOUD_COLLECTION).doc(QUIZ_ID).get();
+    let merged = 0;
+    let found = false;
+    let cloudWins = false;
+    if (snap.exists) {
+      const d = snap.data() || {};
+      if (d.passHash && d.passHash !== DATA.pinHash) {
+        cloud.connected = false;
+        setSyncStatus('⚠️ 서버 기록을 확인할 수 없어요', true);
+        return;
+      }
+      found = true;
+      cloud.submitted = !!d.submitted;
+      const ans = d.answers || {};
+      const cus = d.custom || {};
+      const cloudMs = (d.updatedAt && typeof d.updatedAt.toMillis === 'function') ? d.updatedAt.toMillis() : 0;
+      const localMs = Number(lsGet(LS_CHANGED) || 0);
+      cloudWins = cloudMs > localMs;
+      for (const q of QUESTIONS) {
+        const k = String(q.id);
+        if (cloudWins) {
+          // 다른 기기에서 더 최근에 저장한 기록이 있으면 서버 쪽을 그대로 따른다
+          if (ans[k]) lsSet(choiceKey(q.id), String(ans[k])); else lsRemove(choiceKey(q.id));
+          if (typeof cus[k] === 'string' && cus[k]) lsSet(customKey(q.id), cus[k]); else lsRemove(customKey(q.id));
+          merged++;
+        } else {
+          // 이 브라우저에 고른 것이 우선, 비어 있는 칸만 서버에서 채운다
+          if (!lsGet(choiceKey(q.id)) && ans[k]) { lsSet(choiceKey(q.id), String(ans[k])); merged++; }
+          if (!lsGet(customKey(q.id)) && typeof cus[k] === 'string' && cus[k]) {
+            lsSet(customKey(q.id), cus[k]);
+            if (!lsGet(choiceKey(q.id))) lsSet(choiceKey(q.id), 'custom');
+            merged++;
+          }
+        }
+      }
+      if (cloudWins) {
+        lsSet(LS_CHANGED, String(cloudMs));
+        merged = Object.keys(ans).length;
+      }
+      render();
+      updateProgress();
+    }
+    updateSubmitButton();
+    showSubmitNote(cloud.submitted);
+    if (cloud.submitted) {
+      setSyncStatus('✅ 서버에 제출된 답안을 불러왔어요' + (merged ? ' · ' + merged + '개 항목' : ''));
+    } else if (found) {
+      setSyncStatus('☁️ 서버 기록을 불러왔어요' + (merged ? ' · ' + merged + '개 항목' : ''));
+    } else {
+      setSyncStatus('☁️ 서버 연결됨 · 고르면 자동 저장돼요');
+    }
+    // 이 브라우저에만 있던 답안도 서버에 올려 둔다
+    if (!cloudWins && countDone() > 0) pushToCloud(false);
+  }
+
+  function startCloud() {
+    if (!QUESTIONS.length) return;
+    cloud.connected = false;
+    pullFromCloud().catch((err) => {
+      console.warn('서버 불러오기 실패', err);
+      cloud.connected = false;
+      setSyncStatus('⚠️ 서버에 연결하지 못했어요 — 이 브라우저에만 저장돼요', true);
+    });
+  }
+
   /* ── 시험지 상태 ───────────────────────────────────────── */
   function choiceKey(id) { return LS_CHOICE + id; }
   function customKey(id) { return LS_CUSTOM + id; }
@@ -924,6 +1194,7 @@
           else lsSet(choiceKey(q.id), val);
           render();
           updateProgress();
+          onAnswerChanged();
         });
         opts.appendChild(row);
       });
@@ -952,6 +1223,7 @@
           cRow.classList.add('selected');
           cBox.textContent = '✓';
           updateProgress();
+          onAnswerChanged();
         }
       });
       ta.addEventListener('input', () => {
@@ -968,6 +1240,7 @@
           if (!isAnswered(q)) card.classList.remove('answered');
         }
         updateProgress();
+        onAnswerChanged();
       });
       cBody.appendChild(cTitle);
       cBody.appendChild(ta);
@@ -978,6 +1251,7 @@
         else lsSet(choiceKey(q.id), 'custom');
         render();
         updateProgress();
+        onAnswerChanged();
       });
       opts.appendChild(cRow);
 
@@ -989,7 +1263,7 @@
       const none = document.createElement('div');
       none.className = 'empty-note';
       none.textContent = filterMode === 'todo'
-        ? '다 골랐어! 🎉 이제 아래 결과 복사하기를 눌러 줘'
+        ? '다 골랐어! 🎉 이제 아래 서버에 제출하기를 눌러 줘'
         : '보여 줄 문항이 없어';
       root.appendChild(none);
     }
@@ -1118,6 +1392,14 @@
 
   function lockNow() {
     lsRemove(LS_KEY);
+    lsRemove(LIB_UNLOCK_KEY); // 서재와 잠금 해제 열쇠를 공유하므로 함께 잠근다
+    if (cloud.saveTimer) { clearTimeout(cloud.saveTimer); cloud.saveTimer = null; }
+    cloud.connected = false;
+    cloud.submitted = false;
+    cloud.pending = false;
+    showSubmitNote(false);
+    updateSubmitButton();
+    setSyncStatus('🔒 잠금을 풀면 서버와 연결돼요');
     QUESTIONS = [];
     $('list').innerHTML = '';
     $('prog').textContent = '0 / 61 선택됨';
@@ -1149,8 +1431,12 @@
       await wait(100);
       const key = await deriveKey(entered, DATA.kdf);
       const data = await decryptJSON(key, DATA);
-      lsSet(LS_KEY, await exportKey(key));
+      const keyB64 = await exportKey(key);
+      lsSet(LS_KEY, keyB64);
+      // 서재(wife-Ebook)와 잠금 해제 열쇠 공유 — 서재에서 푼 적 있으면 시험지도 바로 열린다
+      lsSet(LIB_UNLOCK_KEY, JSON.stringify({ k: keyB64, at: Date.now() }));
       openQuiz(data);
+      startCloud();
       $('pwInput').value = '';
       setPasswordVisible(false);
       setMessage('', false);
@@ -1167,12 +1453,21 @@
   }
 
   async function restoreSession() {
-    const saved = lsGet(LS_KEY);
-    if (!saved) return false;
+    let saved = lsGet(LS_KEY);
+    let fromLibrary = false;
+    if (!saved) {
+      // 서재(wife-Ebook)에서 이미 잠금을 푼 열쇠가 있으면 그대로 쓴다 (같은 비밀번호·같은 kdf)
+      try {
+        const lib = JSON.parse(lsGet(LIB_UNLOCK_KEY) || 'null');
+        if (lib && lib.k) { saved = lib.k; fromLibrary = true; }
+      } catch (e) {}
+      if (!saved) return false;
+    }
     try {
       showVeil('시험지를 여는 중');
       const key = await importKey(saved);
       const data = await decryptJSON(key, DATA);
+      if (fromLibrary) lsSet(LS_KEY, saved);
       openQuiz(data);
       return true;
     } catch (err) {
@@ -1230,12 +1525,32 @@
       filled++;
     }
     render();
+    onAnswerChanged();
     showToast(filled
       ? '미선택 ' + filled + '칸을 권장안으로 채웠어요. 바꿀 칸은 다시 골라 줘!'
       : '이미 다 골랐어요');
   });
 
   $('btnCopy').addEventListener('click', copyResult);
+
+  // 서버에 제출하기 — 답안 전체와 submitted:true 를 Firestore 에 저장
+  $('btnSubmit').addEventListener('click', async () => {
+    if (!QUESTIONS.length) return;
+    if (countDone() === 0) {
+      showToast('아직 고른 항목이 없어요. 하나 이상 골라 줘!');
+      return;
+    }
+    const btn = $('btnSubmit');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    setSyncStatus('☁️ 서버에 제출하는 중…');
+    if (cloud.saveTimer) { clearTimeout(cloud.saveTimer); cloud.saveTimer = null; }
+    try {
+      await pushToCloud(true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   $('copyClose').addEventListener('click', closeCopyModal);
   $('copyDim').addEventListener('click', closeCopyModal);
@@ -1263,9 +1578,12 @@
     loadData().then(async (data) => {
       DATA = data;
       const opened = await restoreSession();
-      if (!opened) {
+      if (opened) {
+        startCloud();
+      } else {
         showLock();
         $('pwInput').focus();
+        setSyncStatus('🔒 잠금을 풀면 서버와 연결돼요');
       }
     }).catch((err) => {
       console.error(err);
