@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F7EFE4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="131~180 교정 시험지">
+<meta name="robots" content="noindex, nofollow">
+<title>터닝포인트 131~180화 교정 시험지</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;700&display=swap">
+<style>
+  :root {
+    --bg: #F7EFE4;
+    --bg-soft: #FBF5EC;
+    --card: #FFFDF9;
+    --ink: #2A241F;
+    --ink-soft: #5E544A;
+    --muted: #8B7B6E;
+    --line: rgba(42, 36, 31, 0.12);
+    --accent: #2f5d50;
+    --accent-deep: #244a40;
+    --accent-soft: #E7F0ED;
+    --rose: #A85C63;
+    --rose-deep: #8E4A51;
+    --ctx-bg: #FBEBDD;
+    --ctx-ink: #9A4F00;
+    --shadow-sm: 0 4px 14px rgba(84, 58, 45, 0.08);
+    --shadow-lg: 0 18px 46px rgba(84, 58, 45, 0.16);
+    --serif: 'Hahmlet', 'Nanum Myeongjo', 'AppleMyungjo', 'Apple SD Gothic Neo', serif;
+    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    overscroll-behavior: none;
+  }
+
+  button { font-family: inherit; color: inherit; border: none; background: none; cursor: pointer; padding: 0; }
+
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .screen.is-active { display: flex; }
+
+  /* ══════════════════════════════════════════════════════════
+     ① 잠금 화면
+     ══════════════════════════════════════════════════════════ */
+  .lock-screen {
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    background:
+      radial-gradient(120% 80% at 50% -10%, #FFF9EF 0%, rgba(255, 249, 239, 0) 62%),
+      linear-gradient(168deg, #FBF4E8 0%, #F6E9DB 50%, #F1E1D6 100%);
+    padding: calc(var(--safe-top) + 18px) 24px calc(var(--safe-bottom) + 14px);
+  }
+
+  .lock-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(42px); opacity: 0.5; }
+  .blob-a { width: 260px; height: 260px; left: -80px; top: -60px; background: #EAD9C3; }
+  .blob-b { width: 300px; height: 300px; right: -120px; top: 32%; background: #DCE9E2; }
+  .blob-c { width: 240px; height: 240px; left: 20%; bottom: -110px; background: #E8C9C9; }
+
+  .lock-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .lock-mark {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.42em;
+    text-indent: 0.42em;
+    color: var(--rose);
+    opacity: 0.8;
+    margin-bottom: 10px;
+  }
+
+  .lock-title {
+    font-family: var(--serif);
+    font-size: 31px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin: 0;
+    color: #33251F;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  .lock-sub {
+    font-family: var(--serif);
+    font-size: 14px;
+    line-height: 1.6;
+    color: #7C6559;
+    margin: 9px 0 0;
+    letter-spacing: -0.01em;
+  }
+
+  .lock-form { width: 100%; margin-top: 28px; display: flex; flex-direction: column; align-items: center; }
+
+  .pw-field {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(168, 92, 99, 0.26);
+    border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(126, 92, 78, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+  .pw-field:focus-within {
+    background: rgba(255, 255, 255, 0.88);
+    border-color: rgba(47, 93, 80, 0.55);
+    box-shadow: 0 8px 22px rgba(126, 92, 78, 0.12), 0 0 0 4px rgba(47, 93, 80, 0.1);
+  }
+  .pw-field.is-wrong {
+    border-color: rgba(192, 69, 63, 0.65);
+    box-shadow: 0 6px 18px rgba(126, 92, 78, 0.08), 0 0 0 4px rgba(192, 69, 63, 0.08);
+  }
+  .pw-field.shake { animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+  .pw-input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 54px;
+    padding: 0 6px 0 20px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 16px; /* iOS 입력 시 화면 확대 방지 */
+    letter-spacing: 0.02em;
+    color: #33251F;
+  }
+  .pw-input::placeholder { color: #B09C90; opacity: 1; }
+  .pw-input:disabled { opacity: 0.6; }
+
+  .pw-toggle {
+    flex: none;
+    height: 32px;
+    margin-right: 9px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #7C6559;
+    background: rgba(168, 92, 99, 0.08);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .pw-toggle:active { background: rgba(168, 92, 99, 0.18); }
+  .pw-toggle[aria-pressed="true"] { color: var(--rose-deep); background: rgba(168, 92, 99, 0.16); }
+  .pw-toggle:disabled { opacity: 0.5; }
+
+  .pin-message {
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    color: #9A8378;
+    margin: 11px 0 0;
+    min-height: 18px;
+    transition: color 0.2s ease;
+  }
+  .pin-message.wrong { color: #C0453F; font-weight: 600; }
+
+  .pw-submit {
+    width: 100%;
+    height: 52px;
+    margin-top: 12px;
+    border-radius: 18px;
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+    color: #FFF8F1;
+    background: linear-gradient(160deg, #B56A70 0%, #9E5158 58%, #8E4A51 100%);
+    box-shadow: 0 10px 24px rgba(142, 74, 81, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition: transform 0.08s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+  .pw-submit:active { transform: scale(0.985); box-shadow: 0 5px 14px rgba(142, 74, 81, 0.25); }
+  .pw-submit:disabled { opacity: 0.65; }
+  .pw-submit:focus-visible, .pw-toggle:focus-visible { outline: 2px solid rgba(47, 93, 80, 0.55); outline-offset: 2px; }
+
+  @keyframes shake {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-7px); }
+    40%, 60% { transform: translateX(7px); }
+  }
+
+  .lock-foot {
+    position: absolute;
+    bottom: calc(var(--safe-bottom) + 16px);
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    color: rgba(140, 112, 98, 0.55);
+    margin: 0;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     ② 시험지 화면
+     ══════════════════════════════════════════════════════════ */
+  .quiz-screen {
+    background:
+      radial-gradient(120% 50% at 50% -10%, #FFF9F0 0%, rgba(255, 249, 240, 0) 70%),
+      var(--bg);
+  }
+
+  .quiz-head {
+    flex: none;
+    background: rgba(247, 239, 228, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding: calc(var(--safe-top) + 12px) 16px 10px;
+  }
+
+  .top-row {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #33251F;
+    line-height: 1.35;
+  }
+
+  .lock-chip {
+    flex: none;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  .toolbar {
+    max-width: 760px;
+    margin: 8px auto 0;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .progress-pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .tool-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+  .tool-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: none;
+  }
+  #fill-rec { color: var(--rose-deep); border-color: rgba(168, 92, 99, 0.35); background: #FFF9F5; }
+
+  .quiz-main {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 14px 24px;
+  }
+  .quiz-main-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .intro {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    box-shadow: var(--shadow-sm);
+  }
+  .intro b { color: var(--accent-deep); }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 15px 16px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .q-card.answered { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow-sm); }
+
+  .q-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .q-num { font-weight: 800; font-size: 15px; color: var(--accent); }
+  .ch-badge {
+    font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+    background: #EFE5D5; color: var(--ink-soft);
+  }
+  .cat-badge {
+    font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .cat-badge.ctx { background: var(--ctx-bg); color: var(--ctx-ink); }
+  .q-label { font-weight: 700; font-size: 14.5px; line-height: 1.45; }
+
+  .quote-box {
+    background: var(--bg-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+  }
+  .cur-line { white-space: pre-wrap; word-break: keep-all; }
+  .orig { margin-top: 6px; font-size: 12px; color: var(--muted); white-space: pre-wrap; word-break: keep-all; }
+  .reason { font-size: 13px; color: var(--muted); margin-bottom: 11px; white-space: pre-wrap; word-break: keep-all; }
+
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 10px 12px;
+    cursor: pointer;
+    background: #FFFEFB;
+    transition: background .12s, border-color .12s;
+  }
+  .opt.selected { background: var(--accent-soft); border-color: var(--accent); }
+  .box {
+    width: 20px; height: 20px; flex-shrink: 0; border-radius: 6px;
+    border: 1.5px solid #B5A698;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; margin-top: 1px; color: #fff;
+  }
+  .opt.selected .box { background: var(--accent); border-color: var(--accent); }
+  .opt-body { flex: 1; min-width: 0; font-size: 14px; word-break: keep-all; }
+  .rec-tag {
+    display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700;
+    padding: 1px 6px; border-radius: 5px;
+    background: var(--accent-soft); color: var(--accent); vertical-align: middle;
+  }
+  .opt.selected .rec-tag { background: #fff; }
+  .opt-note { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .custom-input {
+    width: 100%;
+    margin-top: 7px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13.5px;
+    resize: vertical;
+    min-height: 42px;
+  }
+  .custom-input:focus { outline: none; border-color: var(--accent); }
+  .custom-input::placeholder { color: #B09C90; }
+
+  .empty-note { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 8px; }
+
+  .quiz-foot {
+    flex: none;
+    background: rgba(255, 253, 249, 0.96);
+    border-top: 1px solid var(--line);
+    padding: 10px 16px calc(10px + var(--safe-bottom));
+  }
+  .foot-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .foot-status { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .copy-btn {
+    background: linear-gradient(160deg, #B56A70 0%, #9E5158 58%, #8E4A51 100%);
+    color: #FFF8F1;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 14.5px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(142, 74, 81, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .copy-btn:active { transform: scale(0.985); }
+  .copy-btn:focus-visible { outline: 2px solid rgba(47, 93, 80, 0.55); outline-offset: 2px; }
+  .foot-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .sync-status { font-size: 11.5px; font-weight: 600; color: var(--accent); letter-spacing: -0.01em; }
+  .sync-status.warn { color: #B0563F; }
+  .foot-actions { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  .copy-btn.secondary {
+    background: var(--card);
+    color: var(--rose-deep);
+    border: 1px solid rgba(168, 92, 99, 0.38);
+    box-shadow: var(--shadow-sm);
+  }
+  .submit-btn {
+    background: linear-gradient(160deg, #3D7466 0%, #2F5D50 60%, #244A40 100%);
+    box-shadow: 0 8px 20px rgba(36, 74, 64, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .submit-btn.done {
+    background: linear-gradient(160deg, #5C8B7D 0%, #48756A 100%);
+  }
+  .submit-btn:disabled { opacity: 0.6; }
+  @media (max-width: 560px) {
+    .foot-inner { flex-wrap: wrap; }
+    .foot-actions { width: 100%; margin-left: 0; }
+    .foot-actions .copy-btn { flex: 1; padding: 11px 10px; font-size: 13.5px; }
+  }
+
+  .submit-note {
+    display: none;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(47, 93, 80, 0.25);
+    color: var(--accent-deep);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .submit-note.show { display: block; }
+  .submit-note small { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 500; color: #4E6E64; }
+
+  /* ── 토스트 ─────────────────────────────────────────────── */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(78px + var(--safe-bottom));
+    transform: translate(-50%, 10px);
+    z-index: 150;
+    max-width: calc(100vw - 40px);
+    background: #2f5d50;
+    color: #FFF8F1;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 11px 16px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ── 복사 폴백 모달 ─────────────────────────────────────── */
+  .copy-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .copy-modal.show { display: flex; }
+  .copy-dim { position: absolute; inset: 0; background: rgba(42, 36, 31, 0.45); }
+  .copy-card {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 18px 16px 16px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .copy-card h2 { margin: 0; font-family: var(--serif); font-size: 17px; color: #33251F; }
+  .copy-hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .copy-area {
+    width: 100%;
+    height: 230px;
+    resize: vertical;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 11px;
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--bg-soft);
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .copy-area:focus { outline: none; border-color: var(--accent); }
+  .copy-actions { display: flex; gap: 8px; }
+  .copy-all {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .copy-close {
+    flex: none;
+    padding: 11px 16px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* ── 여는 중 안내 ───────────────────────────────────────── */
+  .veil {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: rgba(247, 239, 228, 0.86);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    color: #5E544A;
+    font-family: var(--serif);
+    font-size: 14px;
+  }
+  .veil.show { display: flex; }
+  .veil-heart { font-size: 28px; color: var(--rose); animation: pulse 1.1s ease-in-out infinite; }
+  .veil p { margin: 0; letter-spacing: 0.06em; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.15); opacity: 1; } }
+
+  @media (max-height: 700px) {
+    .lock-form { margin-top: 22px; }
+    .pw-input { height: 48px; }
+    .pw-submit { height: 46px; margin-top: 10px; }
+    .lock-title { font-size: 27px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ───────────── 잠금 화면 ───────────── -->
+<section class="screen lock-screen is-active" id="lockScreen">
+  <div class="lock-bg" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
+  </div>
+
+  <div class="lock-inner">
+    <div class="lock-mark">FOR 찡뀸</div>
+    <h1 class="lock-title">터닝포인트<br>131~180화 교정 시험지</h1>
+    <p class="lock-sub">찡뀸이 고른 표현을 호준이에게 전해 줘</p>
+
+    <form class="lock-form" id="lockForm" autocomplete="off" novalidate>
+      <div class="pw-field" id="pwField">
+        <input
+          class="pw-input"
+          id="pwInput"
+          name="password"
+          type="password"
+          placeholder="비밀번호"
+          aria-label="시험지 비밀번호"
+          aria-describedby="pinMessage"
+          autocomplete="current-password"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="go"
+        >
+        <button class="pw-toggle" id="pwToggle" type="button" aria-label="비밀번호 보기" aria-pressed="false">보기</button>
+      </div>
+      <p class="pin-message" id="pinMessage" role="status" aria-live="polite">비밀번호를 입력해 주세요</p>
+      <button class="pw-submit" id="pwSubmit" type="submit">열기</button>
+    </form>
+  </div>
+
+  <p class="lock-foot">찡뀸 전용 시험지</p>
+</section>
+
+<!-- ───────────── 시험지 화면 ───────────── -->
+<section class="screen quiz-screen" id="quizScreen">
+  <header class="quiz-head">
+    <div class="top-row">
+      <h1>📖 터닝포인트 131~180화 교정 시험지</h1>
+      <button class="lock-chip" id="btnLock" type="button" aria-label="잠금">🔒 잠금</button>
+    </div>
+    <div class="toolbar">
+      <span class="progress-pill" id="prog">0 / 39 선택됨</span>
+      <button class="tool-btn active" id="f-all" type="button">전체 (39)</button>
+      <button class="tool-btn" id="f-todo" type="button">미선택만</button>
+      <button class="tool-btn" id="f-ctx" type="button">문맥·어순만 (2)</button>
+      <button class="tool-btn" id="fill-rec" type="button">미선택 칸 '권장'으로 채우기</button>
+    </div>
+  </header>
+
+  <main class="quiz-main" id="quizMain">
+    <div class="quiz-main-inner">
+      <div class="intro">
+        131~180화 번역에서 표현·어휘뿐 아니라 어순·수식어가 헷갈리는 <b>문맥·어순</b> 항목까지 39개 모았어.
+        문항마다 <b>✏️ 직접 입력</b> 칸도 있으니 마음에 드는 표현이 없으면 직접 적어 줘.
+        고른 건 이 브라우저에 자동 저장되고 서버에도 자동으로 저장돼.
+        다 고르면 아래 <b>서버에 제출하기</b>를 눌러 줘! (카톡으로도 보내려면 <b>결과 복사하기</b>)
+      </div>
+      <div class="submit-note" id="submitNote" role="status" aria-live="polite">
+        ✅ 제출 완료! 이제 올데이가 바로 확인하고 반영할 수 있어요
+        <small>제출한 뒤에도 답을 바꾸면 서버에 자동으로 다시 저장돼.</small>
+      </div>
+      <div id="list"></div>
+    </div>
+  </main>
+
+  <footer class="quiz-foot">
+    <div class="foot-inner">
+      <div class="foot-info">
+        <span class="foot-status" id="foot-stat">0개 선택 완료</span>
+        <span class="sync-status" id="syncStat" role="status" aria-live="polite">☁️ 서버 대기 중</span>
+      </div>
+      <div class="foot-actions">
+        <button class="copy-btn secondary" id="btnCopy" type="button">결과 복사하기</button>
+        <button class="copy-btn submit-btn" id="btnSubmit" type="button">서버에 제출하기</button>
+      </div>
+    </div>
+  </footer>
+</section>
+
+<!-- ───────────── 토스트 ───────────── -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ───────────── 복사 폴백 모달 ───────────── -->
+<div class="copy-modal" id="copyModal" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+  <div class="copy-dim" id="copyDim"></div>
+  <div class="copy-card">
+    <h2 id="copyTitle">결과 복사하기</h2>
+    <p class="copy-hint">아래 내용을 길게 눌러 전체 선택한 뒤 복사해 카톡에 붙여넣어 주세요.</p>
+    <textarea class="copy-area" id="copyArea" readonly></textarea>
+    <div class="copy-actions">
+      <button class="copy-all" id="copySelectAll" type="button">전체 선택 · 복사</button>
+      <button class="copy-close" id="copyClose" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────── 여는 중 안내 ───────────── -->
+<div class="veil" id="veil">
+  <div class="veil-heart">❦</div>
+  <p id="veilText">시험지를 여는 중</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const PIN_PREFIX = 'wife-ebook:v1:';
+  const LS_KEY = 'tp131180_share_key';
+  const LS_CHOICE = 'tp131180_share_choice_';
+  const LS_CUSTOM = 'tp131180_share_custom_';
+  const LS_CHANGED = 'tp131180_share_changed_at';
+
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  let DATA = null;
+  let QUESTIONS = [];
+  let filterMode = 'all';
+  let busy = false;
+  let toastTimer = null;
+
+  /* ── localStorage 작은 도구 ─────────────────────────────── */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  /* ── 암호 (wife-Ebook/assets/crypto.js 와 같은 방식) ─────── */
+  function b64ToBytes(b64) {
+    const bin = atob(String(b64).replace(/[\s\r\n]/g, ''));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes) {
+    const arr = new Uint8Array(bytes);
+    let s = '';
+    const CH = 0x8000;
+    for (let i = 0; i < arr.length; i += CH) {
+      s += String.fromCharCode.apply(null, arr.subarray(i, i + CH));
+    }
+    return btoa(s);
+  }
+  function toHex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function sha256Hex(text) {
+    const digest = await crypto.subtle.digest('SHA-256', enc.encode(text));
+    return toHex(digest);
+  }
+  async function checkPin(pin, pinHash) {
+    const hex = await sha256Hex(PIN_PREFIX + pin);
+    if (hex.length !== pinHash.length) return false;
+    let diff = 0;
+    for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ pinHash.charCodeAt(i);
+    return diff === 0;
+  }
+  async function deriveKey(pin, kdf) {
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64ToBytes(kdf.salt), iterations: Number(kdf.iterations) || 150000, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      true,
+      ['decrypt']
+    );
+  }
+  async function exportKey(key) { return bytesToB64(await crypto.subtle.exportKey('raw', key)); }
+  async function importKey(b64) {
+    return crypto.subtle.importKey('raw', b64ToBytes(b64), { name: 'AES-GCM' }, true, ['decrypt']);
+  }
+  async function decryptJSON(key, blob) {
+    const plain = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToBytes(blob.iv), tagLength: 128 },
+      key,
+      b64ToBytes(blob.ct)
+    );
+    return JSON.parse(dec.decode(plain));
+  }
+
+  /* ── data.js 불러오기 (캐시 방지 쿼리) ─────────────────── */
+  function loadData() {
+    return new Promise((resolve, reject) => {
+      if (window.WIFE_QUIZ_131180) return resolve(window.WIFE_QUIZ_131180);
+      const s = document.createElement('script');
+      s.src = 'data.js?v=' + Date.now();
+      s.onload = () => window.WIFE_QUIZ_131180 ? resolve(window.WIFE_QUIZ_131180) : reject(new Error('data missing'));
+      s.onerror = () => reject(new Error('data load failed'));
+      document.head.appendChild(s);
+    });
+  }
+
+  /* ── 화면 도구 ─────────────────────────────────────────── */
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function setMessage(text, isWrong) {
+    const el = $('pinMessage');
+    el.textContent = text || '비밀번호를 입력해 주세요';
+    el.classList.toggle('wrong', !!isWrong);
+  }
+  function setPasswordVisible(show) {
+    $('pwInput').type = show ? 'text' : 'password';
+    $('pwToggle').textContent = show ? '숨기기' : '보기';
+    $('pwToggle').setAttribute('aria-pressed', show ? 'true' : 'false');
+    $('pwToggle').setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+  }
+  function setFormBusy(on) {
+    $('pwInput').disabled = on;
+    $('pwToggle').disabled = on;
+    $('pwSubmit').disabled = on;
+    $('lockForm').setAttribute('aria-busy', on ? 'true' : 'false');
+  }
+  function shakeField() {
+    $('pwField').classList.remove('shake');
+    void $('pwField').offsetWidth;
+    $('pwField').classList.add('shake');
+    setTimeout(() => $('pwField').classList.remove('shake'), 460);
+  }
+  function showVeil(text) {
+    $('veilText').textContent = text || '시험지를 여는 중';
+    $('veil').classList.add('show');
+  }
+  function hideVeil() { $('veil').classList.remove('show'); }
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+  }
+
+  function showLock() {
+    $('quizScreen').classList.remove('is-active');
+    $('lockScreen').classList.add('is-active');
+    setTimeout(() => $('pwInput').focus(), 60);
+  }
+  function showQuiz() {
+    $('lockScreen').classList.remove('is-active');
+    $('quizScreen').classList.add('is-active');
+    $('quizMain').scrollTop = 0;
+  }
+
+  /* ── 서버 저장 (Firebase Firestore) ──────────────────────
+     · 공개 페이지이므로 firebaseConfig(웹 앱 공개 설정값)만 담습니다.
+     · 잠금을 풀면 익명 로그인(signInAnonymously) 후
+       quiz_responses/tp-131-180 문서를 읽어 동기화하고,
+       답을 고를 때마다 passHash 와 함께 자동 저장합니다.
+     · Firestore 보안 규칙: request.auth != null 이고 문서의 passHash 가
+       서재 pinHash(비밀번호의 SHA-256 해시)와 같을 때만 읽기/쓰기 허용.
+       → 비밀번호를 아는 사람만 서버 기록을 읽고 쓸 수 있어요.
+  ─────────────────────────────────────────────────────────── */
+  const LIB_UNLOCK_KEY = 'we.unlock.v1'; // 서재(wife-Ebook)와 공유하는 잠금 해제 열쇠
+  const QUIZ_ID = 'tp-131-180';
+  const CLOUD_COLLECTION = 'quiz_responses';
+  const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.12.5/';
+  const FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyBuaavCQZHT0-qIbl9PenIsNd0xgovQh7w',
+    authDomain: 'jjinggwin-seojae.firebaseapp.com',
+    projectId: 'jjinggwin-seojae',
+    storageBucket: 'jjinggwin-seojae.firebasestorage.app',
+    messagingSenderId: '381324999004',
+    appId: '1:381324999004:web:cc4fb8431f1e015a20e999'
+  };
+
+  const cloud = {
+    init: null,        // Firebase 초기화 Promise
+    connected: false,  // 서버와 이야기되는 상태
+    submitted: false,  // 서버에 '제출 완료'로 저장됐는지
+    saving: false,
+    pending: false,    // 저장 중에 들어온 저장 요청
+    saveTimer: null,
+    lastSavedAt: null
+  };
+
+  function setSyncStatus(text, warn) {
+    const el = $('syncStat');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('warn', !!warn);
+  }
+  function timeLabel(d) {
+    const t = d || new Date();
+    return String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+  }
+  function showSubmitNote(on) {
+    const el = $('submitNote');
+    if (el) el.classList.toggle('show', !!on);
+  }
+  function updateSubmitButton() {
+    const btn = $('btnSubmit');
+    if (!btn) return;
+    btn.textContent = cloud.submitted ? '✅ 제출 완료 · 다시 제출하기' : '서버에 제출하기';
+    btn.classList.toggle('done', !!cloud.submitted);
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('script load failed: ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  function getCloudDb() {
+    if (cloud.init) return cloud.init;
+    cloud.init = (async () => {
+      if (!window.firebase) {
+        await loadScriptOnce(FIREBASE_SDK + 'firebase-app-compat.js');
+        await loadScriptOnce(FIREBASE_SDK + 'firebase-auth-compat.js');
+        await loadScriptOnce(FIREBASE_SDK + 'firebase-firestore-compat.js');
+      }
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      const auth = firebase.auth();
+      if (!auth.currentUser) await auth.signInAnonymously();
+      return firebase.firestore();
+    })();
+    cloud.init.catch(() => { cloud.init = null; });
+    return cloud.init;
+  }
+
+  function collectAnswers() {
+    const answers = {};
+    const custom = {};
+    for (const q of QUESTIONS) {
+      const v = lsGet(choiceKey(q.id));
+      if (v) answers[String(q.id)] = String(v);
+      const c = lsGet(customKey(q.id));
+      if (c) custom[String(q.id)] = c;
+    }
+    return { answers, custom };
+  }
+
+  async function pushToCloud(isSubmit) {
+    if (cloud.saving) { cloud.pending = cloud.pending || !!isSubmit; return; }
+    cloud.saving = true;
+    try {
+      const db = await getCloudDb();
+      cloud.connected = true;
+      const { answers, custom } = collectAnswers();
+      const FieldValue = firebase.firestore.FieldValue;
+      const payload = {
+        passHash: DATA.pinHash,
+        answers: answers,
+        custom: custom,
+        total: QUESTIONS.length,
+        answeredCount: countDone(),
+        submitted: !!(cloud.submitted || isSubmit),
+        updatedAt: FieldValue.serverTimestamp()
+      };
+      if (isSubmit) payload.submittedAt = FieldValue.serverTimestamp();
+      await db.collection(CLOUD_COLLECTION).doc(QUIZ_ID).set(payload, { merge: true });
+      cloud.lastSavedAt = new Date();
+      if (isSubmit) {
+        cloud.submitted = true;
+        showSubmitNote(true);
+        setSyncStatus('✅ 서버에 제출 완료 · ' + timeLabel(cloud.lastSavedAt));
+        showToast('제출 완료! 이제 올데이가 바로 확인하고 반영할 수 있어요');
+      } else if (cloud.submitted) {
+        setSyncStatus('✅ 서버에 제출 완료 (수정본 저장 ' + timeLabel(cloud.lastSavedAt) + ')');
+      } else {
+        setSyncStatus('☁️ 서버에 자동 저장됨 · ' + timeLabel(cloud.lastSavedAt));
+      }
+      updateSubmitButton();
+    } catch (err) {
+      console.warn('서버 저장 실패', err);
+      cloud.connected = false;
+      setSyncStatus('⚠️ 서버에 저장하지 못했어요 — 이 브라우저에는 저장돼요', true);
+      if (isSubmit) showToast('서버에 연결하지 못했어요. 잠시 후 다시 눌러 줘');
+    } finally {
+      cloud.saving = false;
+      if (cloud.pending) {
+        const again = cloud.pending;
+        cloud.pending = false;
+        pushToCloud(again);
+      }
+    }
+  }
+
+  function scheduleCloudSave() {
+    if (!cloud.connected) return;
+    setSyncStatus('☁️ 서버에 저장 중…');
+    clearTimeout(cloud.saveTimer);
+    cloud.saveTimer = setTimeout(() => { cloud.saveTimer = null; pushToCloud(false); }, 700);
+  }
+
+  function onAnswerChanged() {
+    lsSet(LS_CHANGED, String(Date.now()));
+    scheduleCloudSave();
+  }
+
+  async function pullFromCloud() {
+    setSyncStatus('☁️ 서버 연결 중…');
+    const db = await getCloudDb();
+    cloud.connected = true;
+    const snap = await db.collection(CLOUD_COLLECTION).doc(QUIZ_ID).get();
+    let merged = 0;
+    let found = false;
+    let cloudWins = false;
+    if (snap.exists) {
+      const d = snap.data() || {};
+      if (d.passHash && d.passHash !== DATA.pinHash) {
+        cloud.connected = false;
+        setSyncStatus('⚠️ 서버 기록을 확인할 수 없어요', true);
+        return;
+      }
+      found = true;
+      cloud.submitted = !!d.submitted;
+      const ans = d.answers || {};
+      const cus = d.custom || {};
+      const cloudMs = (d.updatedAt && typeof d.updatedAt.toMillis === 'function') ? d.updatedAt.toMillis() : 0;
+      const localMs = Number(lsGet(LS_CHANGED) || 0);
+      cloudWins = cloudMs > localMs;
+      for (const q of QUESTIONS) {
+        const k = String(q.id);
+        if (cloudWins) {
+          // 다른 기기에서 더 최근에 저장한 기록이 있으면 서버 쪽을 그대로 따른다
+          if (ans[k]) lsSet(choiceKey(q.id), String(ans[k])); else lsRemove(choiceKey(q.id));
+          if (typeof cus[k] === 'string' && cus[k]) lsSet(customKey(q.id), cus[k]); else lsRemove(customKey(q.id));
+          merged++;
+        } else {
+          // 이 브라우저에 고른 것이 우선, 비어 있는 칸만 서버에서 채운다
+          if (!lsGet(choiceKey(q.id)) && ans[k]) { lsSet(choiceKey(q.id), String(ans[k])); merged++; }
+          if (!lsGet(customKey(q.id)) && typeof cus[k] === 'string' && cus[k]) {
+            lsSet(customKey(q.id), cus[k]);
+            if (!lsGet(choiceKey(q.id))) lsSet(choiceKey(q.id), 'custom');
+            merged++;
+          }
+        }
+      }
+      if (cloudWins) {
+        lsSet(LS_CHANGED, String(cloudMs));
+        merged = Object.keys(ans).length;
+      }
+      render();
+      updateProgress();
+    }
+    updateSubmitButton();
+    showSubmitNote(cloud.submitted);
+    if (cloud.submitted) {
+      setSyncStatus('✅ 서버에 제출된 답안을 불러왔어요' + (merged ? ' · ' + merged + '개 항목' : ''));
+    } else if (found) {
+      setSyncStatus('☁️ 서버 기록을 불러왔어요' + (merged ? ' · ' + merged + '개 항목' : ''));
+    } else {
+      setSyncStatus('☁️ 서버 연결됨 · 고르면 자동 저장돼요');
+    }
+    // 이 브라우저에만 있던 답안도 서버에 올려 둔다
+    if (!cloudWins && countDone() > 0) pushToCloud(false);
+  }
+
+  function startCloud() {
+    if (!QUESTIONS.length) return;
+    cloud.connected = false;
+    pullFromCloud().catch((err) => {
+      console.warn('서버 불러오기 실패', err);
+      cloud.connected = false;
+      setSyncStatus('⚠️ 서버에 연결하지 못했어요 — 이 브라우저에만 저장돼요', true);
+    });
+  }
+
+  /* ── 시험지 상태 ───────────────────────────────────────── */
+  function choiceKey(id) { return LS_CHOICE + id; }
+  function customKey(id) { return LS_CUSTOM + id; }
+  function choiceOf(q) { return lsGet(choiceKey(q.id)); }
+  function customOf(q) { return lsGet(customKey(q.id)) || ''; }
+
+  function isAnswered(q) {
+    const v = choiceOf(q);
+    if (!v) return false;
+    if (v === 'custom') return customOf(q).trim().length > 0;
+    return true;
+  }
+
+  function countDone() {
+    let n = 0;
+    for (const q of QUESTIONS) if (isAnswered(q)) n++;
+    return n;
+  }
+
+  function updateProgress() {
+    const n = countDone();
+    $('prog').textContent = n + ' / ' + QUESTIONS.length + ' 선택됨';
+    $('foot-stat').textContent = n + '개 선택 완료';
+  }
+
+  function render() {
+    const root = $('list');
+    root.innerHTML = '';
+    let shown = 0;
+
+    for (const q of QUESTIONS) {
+      const saved = choiceOf(q);
+      const customVal = customOf(q);
+      const done = isAnswered(q);
+
+      if (filterMode === 'todo' && done) continue;
+      if (filterMode === 'ctx' && q.category !== '문맥·어순') continue;
+      shown++;
+
+      const card = document.createElement('section');
+      card.className = 'q-card' + (done ? ' answered' : '');
+
+      const head = document.createElement('div');
+      head.className = 'q-head';
+      const isCtx = q.category === '문맥·어순';
+      const num = document.createElement('span');
+      num.className = 'q-num';
+      num.textContent = q.id + '번';
+      const ch = document.createElement('span');
+      ch.className = 'ch-badge';
+      ch.textContent = q.chapter + '장';
+      const cat = document.createElement('span');
+      cat.className = 'cat-badge' + (isCtx ? ' ctx' : '');
+      cat.textContent = q.category;
+      const label = document.createElement('span');
+      label.className = 'q-label';
+      label.textContent = q.title;
+      head.appendChild(num);
+      head.appendChild(ch);
+      head.appendChild(cat);
+      head.appendChild(label);
+      card.appendChild(head);
+
+      const qb = document.createElement('div');
+      qb.className = 'quote-box';
+      const cur = document.createElement('div');
+      cur.className = 'cur-line';
+      cur.textContent = '현재: ' + q.original_kr;
+      const orig = document.createElement('div');
+      orig.className = 'orig';
+      orig.textContent = '원문: ' + q.original_zh;
+      qb.appendChild(cur);
+      qb.appendChild(orig);
+      card.appendChild(qb);
+
+      const rs = document.createElement('div');
+      rs.className = 'reason';
+      rs.textContent = q.context;
+      card.appendChild(rs);
+
+      const opts = document.createElement('div');
+      opts.className = 'opts';
+
+      q.options.forEach((o, idx) => {
+        const val = String(idx + 1);
+        const row = document.createElement('div');
+        row.className = 'opt' + (saved === val ? ' selected' : '');
+        row.setAttribute('role', 'button');
+        row.setAttribute('aria-pressed', saved === val ? 'true' : 'false');
+        const box = document.createElement('div');
+        box.className = 'box';
+        box.textContent = saved === val ? '✓' : '';
+        const body = document.createElement('div');
+        body.className = 'opt-body';
+        const title = document.createElement('div');
+        title.textContent = (idx + 1) + '. ' + o.label;
+        if (o.recommended) {
+          const tag = document.createElement('span');
+          tag.className = 'rec-tag';
+          tag.textContent = '권장';
+          title.appendChild(tag);
+        }
+        body.appendChild(title);
+        if (o.reason) {
+          const note = document.createElement('div');
+          note.className = 'opt-note';
+          note.textContent = o.reason;
+          body.appendChild(note);
+        }
+        row.appendChild(box);
+        row.appendChild(body);
+        row.addEventListener('click', () => {
+          if (choiceOf(q) === val) lsRemove(choiceKey(q.id));
+          else lsSet(choiceKey(q.id), val);
+          render();
+          updateProgress();
+          onAnswerChanged();
+        });
+        opts.appendChild(row);
+      });
+
+      // ✏️ 직접 입력
+      const customActive = saved === 'custom' && customVal.trim().length > 0;
+      const cRow = document.createElement('div');
+      cRow.className = 'opt' + (customActive ? ' selected' : '');
+      const cBox = document.createElement('div');
+      cBox.className = 'box';
+      cBox.textContent = customActive ? '✓' : '';
+      const cBody = document.createElement('div');
+      cBody.className = 'opt-body';
+      const cTitle = document.createElement('div');
+      cTitle.textContent = (q.options.length + 1) + '. ✏️ 직접 입력';
+      const ta = document.createElement('textarea');
+      ta.className = 'custom-input';
+      ta.rows = 2;
+      ta.placeholder = '원하시는 표현이나 문장을 직접 적어 주세요';
+      ta.value = customVal;
+      ta.setAttribute('aria-label', q.id + '번 직접 입력');
+      ta.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (choiceOf(q) !== 'custom') {
+          lsSet(choiceKey(q.id), 'custom');
+          cRow.classList.add('selected');
+          cBox.textContent = '✓';
+          updateProgress();
+          onAnswerChanged();
+        }
+      });
+      ta.addEventListener('input', () => {
+        lsSet(customKey(q.id), ta.value);
+        if (ta.value.trim().length > 0) {
+          lsSet(choiceKey(q.id), 'custom');
+          cRow.classList.add('selected');
+          cBox.textContent = '✓';
+          card.classList.add('answered');
+        } else {
+          if (choiceOf(q) === 'custom') lsRemove(choiceKey(q.id));
+          cRow.classList.remove('selected');
+          cBox.textContent = '';
+          if (!isAnswered(q)) card.classList.remove('answered');
+        }
+        updateProgress();
+        onAnswerChanged();
+      });
+      cBody.appendChild(cTitle);
+      cBody.appendChild(ta);
+      cRow.appendChild(cBox);
+      cRow.appendChild(cBody);
+      cRow.addEventListener('click', () => {
+        if (choiceOf(q) === 'custom') lsRemove(choiceKey(q.id));
+        else lsSet(choiceKey(q.id), 'custom');
+        render();
+        updateProgress();
+        onAnswerChanged();
+      });
+      opts.appendChild(cRow);
+
+      card.appendChild(opts);
+      root.appendChild(card);
+    }
+
+    if (!shown) {
+      const none = document.createElement('div');
+      none.className = 'empty-note';
+      none.textContent = filterMode === 'todo'
+        ? '다 골랐어! 🎉 이제 아래 서버에 제출하기를 눌러 줘'
+        : '보여 줄 문항이 없어';
+      root.appendChild(none);
+    }
+    updateProgress();
+  }
+
+  function setFilter(mode, btnId) {
+    filterMode = mode;
+    ['f-all', 'f-todo', 'f-ctx'].forEach((id) => $(id).classList.remove('active'));
+    $(btnId).classList.add('active');
+    render();
+    $('quizMain').scrollTop = 0;
+  }
+
+  /* ── 결과 텍스트 ───────────────────────────────────────── */
+  function buildResultText() {
+    const lists = { pick: [], custom: [], rec: [], leave: [], none: [] };
+
+    for (const q of QUESTIONS) {
+      const v = choiceOf(q);
+      if (v === 'custom') {
+        const txt = customOf(q).trim();
+        if (txt) lists.custom.push({ q, txt });
+        else lists.none.push(q);
+        continue;
+      }
+      if (!v) { lists.none.push(q); continue; }
+      const idx = Number(v) - 1;
+      const opt = q.options[idx];
+      if (!opt) { lists.none.push(q); continue; }
+      const item = { q, n: idx + 1, label: opt.label };
+      if (opt.label.indexOf('없음') === 0) lists.leave.push(item);
+      else if (opt.recommended) lists.rec.push(item);
+      else lists.pick.push(item);
+    }
+
+    const chosen = lists.pick.length + lists.custom.length + lists.rec.length + lists.leave.length;
+    const line = (it) => it.q.id + '번 [' + it.q.chapter + '장·' + it.q.category + '] ' + it.q.title;
+    const L = [];
+    L.push('[터닝포인트 131~180화 시험지 선택 결과]');
+    L.push('총 ' + QUESTIONS.length + '문항 · 선택 ' + chosen + ' · 미선택 ' + lists.none.length);
+
+    if (lists.pick.length) {
+      L.push('');
+      L.push('■ 바꾸는 항목 (' + lists.pick.length + ')');
+      for (const it of lists.pick) {
+        L.push(line(it));
+        L.push('   → ' + it.n + '. ' + it.label);
+      }
+    }
+    if (lists.custom.length) {
+      L.push('');
+      L.push('■ ✏️ 직접 입력 (' + lists.custom.length + ')');
+      for (const it of lists.custom) {
+        L.push(line(it));
+        L.push('   → ' + it.txt);
+      }
+    }
+    if (lists.rec.length) {
+      L.push('');
+      L.push('■ 권장안 선택 (' + lists.rec.length + ')');
+      for (const it of lists.rec) {
+        L.push(line(it));
+        L.push('   → ' + it.n + '. ' + it.label + ' (권장)');
+      }
+    }
+    if (lists.leave.length) {
+      L.push('');
+      L.push('■ 없음 · 그대로 두기 (' + lists.leave.length + ')');
+      for (const it of lists.leave) {
+        L.push(line(it));
+        L.push('   → ' + it.n + '. ' + it.label);
+      }
+    }
+    if (lists.none.length) {
+      L.push('');
+      L.push('■ 아직 안 고른 항목 (' + lists.none.length + ')');
+      L.push(lists.none.map((q) => q.id + '번').join(', '));
+    }
+    return L.join('\n');
+  }
+
+  function openCopyModal(text) {
+    $('copyArea').value = text;
+    $('copyModal').classList.add('show');
+    setTimeout(() => {
+      const ta = $('copyArea');
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+    }, 60);
+  }
+  function closeCopyModal() { $('copyModal').classList.remove('show'); }
+
+  async function copyResult() {
+    const text = buildResultText();
+    let done = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        done = true;
+      }
+    } catch (e) {
+      done = false;
+    }
+    if (done) {
+      showToast('복사 완료! 카톡에 붙여넣어 보내 주세요');
+    } else {
+      openCopyModal(text);
+    }
+  }
+
+  /* ── 시험지 열기/잠그기 ─────────────────────────────────── */
+  function openQuiz(data) {
+    const cands = (data && Array.isArray(data.candidates)) ? data.candidates : [];
+    QUESTIONS = cands.slice();
+    const ctxCount = QUESTIONS.filter((q) => q.category === '문맥·어순').length;
+    $('f-all').textContent = '전체 (' + QUESTIONS.length + ')';
+    $('f-ctx').textContent = '문맥·어순만 (' + ctxCount + ')';
+    filterMode = 'all';
+    ['f-todo', 'f-ctx'].forEach((id) => $(id).classList.remove('active'));
+    $('f-all').classList.add('active');
+    render();
+    showQuiz();
+  }
+
+  function lockNow() {
+    lsRemove(LS_KEY);
+    lsRemove(LIB_UNLOCK_KEY); // 서재와 잠금 해제 열쇠를 공유하므로 함께 잠근다
+    if (cloud.saveTimer) { clearTimeout(cloud.saveTimer); cloud.saveTimer = null; }
+    cloud.connected = false;
+    cloud.submitted = false;
+    cloud.pending = false;
+    showSubmitNote(false);
+    updateSubmitButton();
+    setSyncStatus('🔒 잠금을 풀면 서버와 연결돼요');
+    QUESTIONS = [];
+    $('list').innerHTML = '';
+    $('prog').textContent = '0 / 39 선택됨';
+    $('foot-stat').textContent = '0개 선택 완료';
+    closeCopyModal();
+    $('pwInput').value = '';
+    setPasswordVisible(false);
+    $('pwField').classList.remove('is-wrong', 'shake');
+    setMessage('잠갔어요', false);
+    showLock();
+  }
+
+  async function tryUnlock(entered) {
+    if (busy) return;
+    busy = true;
+    setFormBusy(true);
+    $('pwField').classList.remove('is-wrong', 'shake');
+    try {
+      const ok = await checkPin(entered, DATA.pinHash);
+      if (!ok) {
+        $('pwField').classList.add('is-wrong');
+        shakeField();
+        setMessage('비밀번호가 달라요. 다시 확인해 주세요', true);
+        $('pwInput').value = '';
+        $('pwInput').focus();
+        return;
+      }
+      showVeil('시험지를 여는 중');
+      await wait(100);
+      const key = await deriveKey(entered, DATA.kdf);
+      const data = await decryptJSON(key, DATA);
+      const keyB64 = await exportKey(key);
+      lsSet(LS_KEY, keyB64);
+      // 서재(wife-Ebook)와 잠금 해제 열쇠 공유 — 서재에서 푼 적 있으면 시험지도 바로 열린다
+      lsSet(LIB_UNLOCK_KEY, JSON.stringify({ k: keyB64, at: Date.now() }));
+      openQuiz(data);
+      startCloud();
+      $('pwInput').value = '';
+      setPasswordVisible(false);
+      setMessage('', false);
+    } catch (err) {
+      console.error(err);
+      setMessage('시험지를 열지 못했어요. 새로고침 해 주세요', true);
+      $('pwInput').value = '';
+    } finally {
+      busy = false;
+      setFormBusy(false);
+      hideVeil();
+      if ($('lockScreen').classList.contains('is-active')) $('pwInput').focus();
+    }
+  }
+
+  async function restoreSession() {
+    let saved = lsGet(LS_KEY);
+    let fromLibrary = false;
+    if (!saved) {
+      // 서재(wife-Ebook)에서 이미 잠금을 푼 열쇠가 있으면 그대로 쓴다 (같은 비밀번호·같은 kdf)
+      try {
+        const lib = JSON.parse(lsGet(LIB_UNLOCK_KEY) || 'null');
+        if (lib && lib.k) { saved = lib.k; fromLibrary = true; }
+      } catch (e) {}
+      if (!saved) return false;
+    }
+    try {
+      showVeil('시험지를 여는 중');
+      const key = await importKey(saved);
+      const data = await decryptJSON(key, DATA);
+      if (fromLibrary) lsSet(LS_KEY, saved);
+      openQuiz(data);
+      return true;
+    } catch (err) {
+      lsRemove(LS_KEY);
+      return false;
+    } finally {
+      hideVeil();
+    }
+  }
+
+  /* ── 이벤트 ─────────────────────────────────────────────── */
+  $('lockForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const entered = $('pwInput').value;
+    if (!entered) {
+      $('pwField').classList.add('is-wrong');
+      shakeField();
+      setMessage('비밀번호를 입력해 주세요', true);
+      $('pwInput').focus();
+      return;
+    }
+    tryUnlock(entered);
+  });
+
+  $('pwInput').addEventListener('input', () => {
+    if ($('pwField').classList.contains('is-wrong')) {
+      $('pwField').classList.remove('is-wrong');
+      if ($('pinMessage').classList.contains('wrong')) setMessage('', false);
+    }
+  });
+
+  $('pwToggle').addEventListener('click', () => {
+    if (busy) return;
+    const show = $('pwInput').type === 'password';
+    setPasswordVisible(show);
+    $('pwInput').focus();
+    const end = $('pwInput').value.length;
+    try { $('pwInput').setSelectionRange(end, end); } catch (e) {}
+  });
+
+  $('btnLock').addEventListener('click', lockNow);
+
+  $('f-all').addEventListener('click', () => setFilter('all', 'f-all'));
+  $('f-todo').addEventListener('click', () => setFilter('todo', 'f-todo'));
+  $('f-ctx').addEventListener('click', () => setFilter('ctx', 'f-ctx'));
+
+  $('fill-rec').addEventListener('click', () => {
+    let filled = 0;
+    for (const q of QUESTIONS) {
+      if (isAnswered(q)) continue;
+      let recIdx = q.options.findIndex((o) => o.recommended);
+      if (recIdx < 0) recIdx = 0;
+      lsSet(choiceKey(q.id), String(recIdx + 1));
+      filled++;
+    }
+    render();
+    onAnswerChanged();
+    showToast(filled
+      ? '미선택 ' + filled + '칸을 권장안으로 채웠어요. 바꿀 칸은 다시 골라 줘!'
+      : '이미 다 골랐어요');
+  });
+
+  $('btnCopy').addEventListener('click', copyResult);
+
+  // 서버에 제출하기 — 답안 전체와 submitted:true 를 Firestore 에 저장
+  $('btnSubmit').addEventListener('click', async () => {
+    if (!QUESTIONS.length) return;
+    if (countDone() === 0) {
+      showToast('아직 고른 항목이 없어요. 하나 이상 골라 줘!');
+      return;
+    }
+    const btn = $('btnSubmit');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    setSyncStatus('☁️ 서버에 제출하는 중…');
+    if (cloud.saveTimer) { clearTimeout(cloud.saveTimer); cloud.saveTimer = null; }
+    try {
+      await pushToCloud(true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('copyClose').addEventListener('click', closeCopyModal);
+  $('copyDim').addEventListener('click', closeCopyModal);
+  $('copySelectAll').addEventListener('click', () => {
+    const ta = $('copyArea');
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok) {
+      closeCopyModal();
+      showToast('복사 완료! 카톡에 붙여넣어 보내 주세요');
+    } else {
+      showToast('길게 눌러 전체 선택한 뒤 복사해 줘');
+    }
+  });
+
+  /* ── 시작 ───────────────────────────────────────────────── */
+  function boot() {
+    if (!(window.crypto && window.crypto.subtle)) {
+      setMessage('이 브라우저에서는 열 수 없어요', true);
+      return;
+    }
+    loadData().then(async (data) => {
+      DATA = data;
+      const opened = await restoreSession();
+      if (opened) {
+        startCloud();
+      } else {
+        showLock();
+        $('pwInput').focus();
+        setSyncStatus('🔒 잠금을 풀면 서버와 연결돼요');
+      }
+    }).catch((err) => {
+      console.error(err);
+      setMessage('시험지 파일을 불러오지 못했어요. 새로고침 해 주세요', true);
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
