@@ -104,7 +104,7 @@ window.WIFE_LIBRARY = /*LIB*/{
       "spine": "night",
       "added": "2026-12-17",
       "category": "romance",
-      "range": "13화 ~ 130화"
+      "range": "13화 ~ 180화"
     }
   ]
 }/*END*/;
