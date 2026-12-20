@@ -104,7 +104,7 @@ window.WIFE_LIBRARY = /*LIB*/{
       "spine": "night",
       "added": "2026-12-17",
       "category": "romance",
-      "range": "13화 ~ 220화"
+      "range": "13화 ~ 290화 (완결)"
     }
   ]
 }/*END*/;
