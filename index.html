@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=20261218b">
+<link rel="stylesheet" href="assets/style.css?v=20261221a">
 <link rel="stylesheet" href="assets/preview.css?v=20261218b">
 </head>
 <body>
@@ -104,9 +104,18 @@
   <div class="shelf-body">
     <aside class="shelf-side">
       <nav class="shelf-cats" id="categoryNav" aria-label="카테고리"></nav>
-      <a class="quiz-link" id="btnQuiz221End" href="./quiz-221-end/" aria-label="터닝포인트 221화~완결 교정 시험지 열기">
-        <span aria-hidden="true">📝</span> 교정 시험지 (221화~완결)
-      </a>
+      <div class="side-links">
+        <a class="side-link quiz-link" id="btnQuiz221End" href="./quiz-221-end/" aria-label="터닝포인트 221화~완결 교정 시험지 열기">
+          <span class="side-ico" aria-hidden="true">📝</span>
+          <span class="side-label">교정 시험지</span>
+          <span class="side-sub">221화~완결</span>
+        </a>
+        <button class="side-link cheer-link" id="btnDailyCheer" type="button" aria-label="하루 한줄 모아보기" aria-haspopup="dialog" aria-controls="cheerArchive">
+          <span class="side-ico" aria-hidden="true">💌</span>
+          <span class="side-label">하루 한줄</span>
+          <span class="side-sub">모아보기</span>
+        </button>
+      </div>
     </aside>
     <div class="shelf-main">
       <div class="shelf-main-head">
@@ -227,6 +236,22 @@
     <h2 class="cheer-title" id="cheerTitle">찡뀸에게</h2>
     <p class="cheer-body" id="cheerBody"></p>
     <button class="cheer-done" id="cheerDone">고마워 ♡</button>
+  </div>
+</div>
+
+<!-- ───────────── 하루 한줄 (지금까지 보낸 응원 문구 모아보기) ───────────── -->
+<div class="cheer-archive" id="cheerArchive" role="dialog" aria-modal="true" aria-labelledby="archiveTitle" aria-hidden="true">
+  <div class="archive-dim" id="archiveDim" aria-hidden="true"></div>
+  <div class="archive-card">
+    <header class="archive-head">
+      <div>
+        <p class="archive-from">FROM 호준</p>
+        <h2 class="archive-title" id="archiveTitle">하루 한줄</h2>
+        <p class="archive-sub">찡뀸에게 보낸 한 줄을 모아 둔 곳</p>
+      </div>
+      <button class="archive-close" id="archiveClose" type="button" aria-label="하루 한줄 닫기">✕</button>
+    </header>
+    <div class="archive-list" id="archiveList" role="list"></div>
   </div>
 </div>
 

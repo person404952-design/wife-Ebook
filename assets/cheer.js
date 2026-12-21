@@ -8,6 +8,8 @@
        defaults                 → 날짜별 문구가 없을 때 anchor 날짜부터 하루씩 순환
    · 잠금을 풀 때 WECheer.unlock(key) 로 열쇠를 받아 그때 복호화합니다.
    · 닫으면 오늘 날짜를 localStorage(we.cheer.v1)에 남겨 같은 날 다시 뜨지 않습니다.
+   · 책장 왼쪽 '💌 하루 한줄' 버튼을 누르면 지금까지 보냈던 날짜별 문구를
+     최신순 카드로 모아 보여 줍니다. (오늘 날짜 문구는 낮 12시 전에도 보입니다)
    ══════════════════════════════════════════════════════════ */
 window.WECheer = (function () {
   const K_SEEN = 'we.cheer.v1';
@@ -21,6 +23,8 @@ window.WECheer = (function () {
   let showing = false;
   let todayKey = '';
   let lastFocus = null;
+  let archiveOpen = false;
+  let archiveLastFocus = null;
   let bound = false;
 
   const $ = (id) => document.getElementById(id);
@@ -141,14 +145,36 @@ window.WECheer = (function () {
 
     if (done) done.addEventListener('click', close);
 
+    const archiveClose = $('archiveClose');
+    if (archiveClose) archiveClose.addEventListener('click', () => closeArchive());
+    const archiveDim = $('archiveDim');
+    if (archiveDim) archiveDim.addEventListener('click', () => closeArchive());
+    const archiveBtn = $('btnDailyCheer');
+    if (archiveBtn) {
+      archiveBtn.addEventListener('click', () => {
+        openArchive().catch((err) => console.warn('하루 한줄을 열지 못했습니다.', err));
+      });
+    }
+
     document.addEventListener('keydown', (e) => {
-      if (!showing) return;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        close();
-      } else if (e.key === 'Tab') {
-        e.preventDefault(); // 버튼 하나짜리 팝업 — 초점이 뒤로 새지 않게
-        if (done) done.focus({ preventScroll: true });
+      if (showing) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          close();
+        } else if (e.key === 'Tab') {
+          e.preventDefault(); // 버튼 하나짜리 팝업 — 초점이 뒤로 새지 않게
+          if (done) done.focus({ preventScroll: true });
+        }
+        return;
+      }
+      if (archiveOpen) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeArchive();
+        } else if (e.key === 'Tab') {
+          e.preventDefault(); // 닫기 버튼 밖으로 초점이 새지 않게
+          if (archiveClose) archiveClose.focus({ preventScroll: true });
+        }
       }
     });
 
@@ -157,6 +183,7 @@ window.WECheer = (function () {
 
   function open(text, key) {
     bind();
+    if (archiveOpen) closeArchive({ noFocus: true });
     const modal = $('cheerModal');
     const body = $('cheerBody');
     const done = $('cheerDone');
@@ -194,6 +221,117 @@ window.WECheer = (function () {
     hide(true);
   }
 
+  /* ── 하루 한줄 (지금까지 보낸 문구 모아보기) ─────────── */
+  const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function todayKstKey() {
+    return keyOf(kst());
+  }
+
+  function formatDate(key) {
+    const parts = key.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return key;
+    const wd = WEEKDAYS[new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay()];
+    return parts[0] + '. ' + parts[1] + '. ' + parts[2] + '. (' + wd + ')';
+  }
+
+  /** overrides 중 오늘까지의 날짜 문구를 최신순으로. */
+  function archiveEntriesFrom(cfg) {
+    if (!cfg) return [];
+    const today = todayKstKey();
+    return Object.keys(cfg.overrides || {})
+      .filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= today)
+      .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))
+      .map((k) => ({ date: k, text: cfg.overrides[k] }));
+  }
+
+  function renderArchive(list) {
+    const box = $('archiveList');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!list.length) {
+      const empty = document.createElement('p');
+      empty.className = 'archive-empty';
+      empty.textContent = '아직 남겨 둔 하루 한줄이 없어.';
+      box.appendChild(empty);
+      return;
+    }
+    const today = todayKstKey();
+    const frag = document.createDocumentFragment();
+    list.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = 'archive-item' + (item.date === today ? ' is-today' : '');
+      card.setAttribute('role', 'listitem');
+
+      const meta = document.createElement('div');
+      meta.className = 'archive-meta';
+
+      const date = document.createElement('span');
+      date.className = 'archive-date';
+      date.textContent = formatDate(item.date);
+      meta.appendChild(date);
+
+      if (item.date === today) {
+        const badge = document.createElement('span');
+        badge.className = 'archive-today';
+        badge.textContent = '오늘';
+        meta.appendChild(badge);
+      }
+
+      const text = document.createElement('p');
+      text.className = 'archive-text';
+      text.textContent = item.text;
+
+      card.appendChild(meta);
+      card.appendChild(text);
+      frag.appendChild(card);
+    });
+    box.appendChild(frag);
+  }
+
+  async function openArchive() {
+    bind();
+    if (archiveOpen) return;
+    const modal = $('cheerArchive');
+    const box = $('archiveList');
+    if (!modal || !box) return;
+    archiveOpen = true;
+    archiveLastFocus = document.activeElement;
+    box.innerHTML = '';
+    const note = document.createElement('p');
+    note.className = 'archive-empty';
+    note.textContent = '한 줄 한 줄 불러오는 중...';
+    box.appendChild(note);
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden', 'false');
+    const closeBtn = $('archiveClose');
+    requestAnimationFrame(() => {
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    });
+
+    const cfg = await loadConfig();
+    if (!archiveOpen) return; // 기다리는 사이에 닫혔거나 잠겼다
+    renderArchive(archiveEntriesFrom(cfg));
+  }
+
+  function closeArchive(opts) {
+    if (!archiveOpen) return;
+    const modal = $('cheerArchive');
+    const box = $('archiveList');
+    archiveOpen = false;
+    if (modal) {
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    if (box) box.innerHTML = ''; // 닫으면 문구를 화면에 남기지 않음
+    const prev = archiveLastFocus;
+    archiveLastFocus = null;
+    const refocus = !(opts && opts.noFocus);
+    if (refocus && prev && typeof prev.focus === 'function') {
+      try { prev.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
   /* ── 잠금 풀 때 / 잠글 때 ───────────────────────────── */
   /** 잠금을 푼 직후에만 부릅니다. 열쇠로 문구를 풀어 둡니다. */
   function unlock(aesKey) {
@@ -205,6 +343,9 @@ window.WECheer = (function () {
   /** 잠글 때: 열쇠와 풀어 둔 문구를 모두 버립니다. */
   function lock() {
     hide(false); // 잠그면서 닫힌 팝업은 '오늘 봤음'으로 치지 않습니다.
+    closeArchive({ noFocus: true });
+    const list = $('archiveList');
+    if (list) list.innerHTML = ''; // 화면에 남은 하루 한줄도 지웁니다.
     key = null;
     cfgPromise = null;
     const body = $('cheerBody');
@@ -258,5 +399,19 @@ window.WECheer = (function () {
     bind();
   }
 
-  return { unlock: unlock, lock: lock, maybeShow: maybeShow, close: close, inspect: inspect };
+  async function archive() {
+    const cfg = await loadConfig();
+    return archiveEntriesFrom(cfg);
+  }
+
+  return {
+    unlock: unlock,
+    lock: lock,
+    maybeShow: maybeShow,
+    close: close,
+    inspect: inspect,
+    openArchive: openArchive,
+    closeArchive: closeArchive,
+    archive: archive
+  };
 })();
