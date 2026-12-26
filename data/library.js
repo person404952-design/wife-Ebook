@@ -105,6 +105,14 @@ window.WIFE_LIBRARY = /*LIB*/{
       "added": "2026-12-17",
       "category": "romance",
       "range": "13화 ~ 290화 (완결)"
+    },
+    {
+      "id": "emperor-escape",
+      "file": "data/book-emperor-escape.js",
+      "spine": "sage",
+      "added": "2026-12-26",
+      "category": "romance",
+      "range": "12화 ~ 50화 (연재 중)"
     }
   ]
 }/*END*/;
