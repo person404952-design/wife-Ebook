@@ -20,6 +20,22 @@
     categoryName: $('categoryName'),
     shelfCount: $('shelfCount'),
     shelfNote: $('shelfNote'),
+    shelfMainHead: $('shelfMainHead'),
+    shelfScroll: $('shelfScroll'),
+    shelfEmpty: $('shelfEmpty'),
+    btnEmptyToRead: $('btnEmptyToRead'),
+    readView: $('readView'),
+    readGrid: $('readGrid'),
+    readCount: $('readCount'),
+    readEmpty: $('readEmpty'),
+    readScroll: $('readScroll'),
+    readBackBtn: $('readBackBtn'),
+    btnReadBooks: $('btnReadBooks'),
+    readBadge: $('readBadge'),
+    shelfToast: $('shelfToast'),
+    shelfToastText: $('shelfToastText'),
+    shelfToastUndo: $('shelfToastUndo'),
+    btnHudRead: $('btnHudRead'),
     veil: $('veil'),
     veilText: $('veilText')
   };
@@ -39,6 +55,10 @@
   ];
   const ETC = { id: '__etc', label: '기타' }; // 카테고리를 정하지 않은 책이 있을 때만 나타남
   let activeCategory = '';
+  let view = 'shelf'; // 'shelf' = 지금 볼 책 책장, 'read' = 다 읽은 책 모아보기
+  let currentBook = null; // 리더에서 펼쳐 둔 책
+  let shelfToastTimer = null;
+  let shelfToastUndoFn = null;
 
   /* ── 작은 도구들 ─────────────────────────────────────── */
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -153,8 +173,10 @@
           .map((c) => ({ id: c.id, label: c.label || c.id }))
       : DEFAULT_CATEGORIES.map((c) => ({ id: c.id, label: c.label }));
     const known = new Set(base.map((c) => c.id));
+    // 책이 한 권도 없는 카테고리는 숨긴다. (나중에 그 카테고리에 책을 넣으면 다시 나타남)
+    const visible = base.filter((c) => books.some((b) => b.category === c.id));
     const hasEtc = books.some((b) => !known.has(b.category));
-    return { list: hasEtc ? base.concat([ETC]) : base, known };
+    return { list: hasEtc ? visible.concat([ETC]) : visible, known };
   }
 
   function booksIn(catId, known) {
@@ -179,12 +201,14 @@
     ui.categoryNav.innerHTML = '';
     const frag = document.createDocumentFragment();
     cats.forEach((cat) => {
-      const count = booksIn(cat.id, known).length;
+      // 배지에는 아직 안 읽은(지금 볼 수 있는) 책 수를 보여 준다.
+      const count = booksIn(cat.id, known).filter((b) => !WEStore.read.isRead(b.id)).length;
+      const on = view === 'shelf' && cat.id === activeCategory;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cat-btn' + (cat.id === activeCategory ? ' is-on' : '');
+      btn.className = 'cat-btn' + (on ? ' is-on' : '');
       btn.setAttribute('data-cat', cat.id);
-      btn.setAttribute('aria-pressed', cat.id === activeCategory ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 
       const label = document.createElement('span');
       label.className = 'cat-label';
@@ -197,8 +221,9 @@
       btn.appendChild(label);
       btn.appendChild(badge);
       btn.addEventListener('click', () => {
-        if (activeCategory === cat.id) return;
+        if (view === 'shelf' && activeCategory === cat.id) return;
         activeCategory = cat.id;
+        view = 'shelf';
         renderShelf();
         const scroll = ui.bookGrid.parentElement;
         if (scroll) scroll.scrollTop = 0;
@@ -215,6 +240,217 @@
     return '전체 ' + total + '장';
   }
 
+  function formatReadDate(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+  }
+
+  function readCountOf(list) {
+    return list.filter((b) => WEStore.read.isRead(b.id)).length;
+  }
+
+  function makeCover(book, total, stampRead) {
+    const cover = document.createElement('div');
+    cover.className = 'cover';
+
+    const range = document.createElement('span');
+    range.className = 'cover-range';
+    range.textContent = book.range ? book.range.replace(/\s/g, '') : total + '장';
+    cover.appendChild(range);
+
+    const inner = document.createElement('div');
+    inner.className = 'cover-inner';
+    const kicker = document.createElement('span');
+    kicker.className = 'cover-kicker';
+    kicker.textContent = 'NOVEL';
+    const title = document.createElement('h3');
+    title.className = 'cover-title';
+    title.textContent = book.title;
+    const orn = document.createElement('span');
+    orn.className = 'cover-orn';
+    orn.textContent = '❦';
+    inner.appendChild(kicker);
+    inner.appendChild(title);
+    inner.appendChild(orn);
+    cover.appendChild(inner);
+
+    if (stampRead) {
+      const stamp = document.createElement('span');
+      stamp.className = 'read-stamp';
+      stamp.textContent = '✓ 다 읽음';
+      cover.appendChild(stamp);
+    }
+    return cover;
+  }
+
+  function buildBookCard(book, index, mode) {
+    const total = book.chapters.length;
+    const saved = WEStore.progress.get(book.id);
+    const percent = saved
+      ? Math.min(100, Math.round(((saved.c + saved.r) / total) * 100))
+      : 0;
+    const chapterLabel = saved ? saved.c + 1 + '/' + total + '화' : '';
+    const isReadMode = mode === 'read';
+
+    const card = document.createElement('div');
+    card.className = 'book-card spine-' + book.spine + (isReadMode ? ' is-read' : '');
+    card.style.animationDelay = index * 55 + 'ms';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', book.title + (isReadMode ? ' 다시 읽기' : ' 펼치기'));
+    card.setAttribute('data-book-id', book.id);
+
+    card.appendChild(makeCover(book, total, isReadMode));
+
+    const meta = document.createElement('div');
+    meta.className = 'book-meta';
+
+    const title = document.createElement('div');
+    title.className = 'book-title';
+    title.textContent = book.title;
+
+    const sub = document.createElement('div');
+    sub.className = 'book-sub';
+    sub.textContent = rangeLabel(book) + ' · ' + total + '장';
+
+    const progress = document.createElement('div');
+    progress.className = 'progress';
+    const bar = document.createElement('i');
+    bar.style.width = percent + '%';
+    progress.appendChild(bar);
+
+    const cta = document.createElement('div');
+    cta.className = 'book-cta';
+    cta.textContent = isReadMode
+      ? (saved ? (percent >= 99 ? '다시 읽기' : '이어 읽기 · ' + chapterLabel) : '다시 읽기')
+      : (saved ? (percent >= 99 ? '다시 읽기' : '이어 읽기 · ' + chapterLabel) : '처음부터 읽기');
+
+    meta.appendChild(title);
+    meta.appendChild(sub);
+    meta.appendChild(progress);
+    meta.appendChild(cta);
+
+    if (isReadMode) {
+      const at = WEStore.read.get(book.id);
+      const date = formatReadDate(at && at.at);
+      if (date) {
+        const atEl = document.createElement('div');
+        atEl.className = 'read-at';
+        atEl.textContent = date + ' 다 읽음';
+        meta.appendChild(atEl);
+      }
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'book-actions';
+    const action = document.createElement('button');
+    action.type = 'button';
+    if (isReadMode) {
+      action.className = 'read-undo';
+      action.textContent = '↩ 읽는 중으로 되돌리기';
+      action.setAttribute('aria-label', book.title + ' 읽는 중으로 되돌리기');
+      action.addEventListener('click', (e) => {
+        e.stopPropagation();
+        unmarkRead(book);
+      });
+    } else {
+      action.className = 'read-mark';
+      action.textContent = '✓ 다 읽었어요';
+      action.setAttribute('aria-label', book.title + ' 다 읽었어요');
+      action.addEventListener('click', (e) => {
+        e.stopPropagation();
+        markRead(book);
+      });
+    }
+    actions.appendChild(action);
+    meta.appendChild(actions);
+
+    card.appendChild(meta);
+
+    card.addEventListener('click', () => openBook(book, saved));
+    card.addEventListener('keydown', (e) => {
+      if (e.target !== card) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openBook(book, saved);
+      }
+    });
+    return card;
+  }
+
+  function showShelfToast(text, undoFn) {
+    ui.shelfToastText.textContent = text;
+    shelfToastUndoFn = typeof undoFn === 'function' ? undoFn : null;
+    ui.shelfToastUndo.hidden = !shelfToastUndoFn;
+    ui.shelfToast.classList.add('show');
+    clearTimeout(shelfToastTimer);
+    shelfToastTimer = setTimeout(hideShelfToast, shelfToastUndoFn ? 5200 : 2400);
+  }
+
+  function hideShelfToast() {
+    ui.shelfToast.classList.remove('show');
+    shelfToastUndoFn = null;
+    clearTimeout(shelfToastTimer);
+  }
+
+  function markRead(book) {
+    WEStore.read.mark(book.id);
+    renderShelf();
+    showShelfToast('『' + book.title + '』 다 읽었어요', () => {
+      WEStore.read.unmark(book.id);
+      renderShelf();
+      hideShelfToast();
+    });
+  }
+
+  function unmarkRead(book) {
+    WEStore.read.unmark(book.id);
+    renderShelf();
+    if (view === 'read') showShelfToast('『' + book.title + '』 읽는 중으로 되돌렸어요');
+  }
+
+  function setView(next) {
+    view = next === 'read' ? 'read' : 'shelf';
+    hideShelfToast();
+    renderShelf();
+    const sc = view === 'read' ? ui.readScroll : ui.shelfScroll;
+    if (sc) sc.scrollTop = 0;
+  }
+
+  function renderReadView(allReadCount) {
+    const readList = books
+      .filter((b) => WEStore.read.isRead(b.id))
+      .sort((a, b) => {
+        const aa = (WEStore.read.get(a.id) || {}).at || 0;
+        const bb = (WEStore.read.get(b.id) || {}).at || 0;
+        return bb - aa;
+      });
+
+    ui.readBadge.textContent = allReadCount + '권';
+    ui.readCount.textContent = readList.length + '권';
+    ui.btnReadBooks.classList.toggle('is-on', view === 'read');
+    ui.btnReadBooks.setAttribute('aria-pressed', view === 'read' ? 'true' : 'false');
+    ui.btnEmptyToRead.hidden = allReadCount === 0;
+    ui.btnEmptyToRead.textContent = '✓ 읽은 책 보기 · ' + allReadCount + '권';
+
+    ui.readGrid.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    readList.forEach((book, i) => frag.appendChild(buildBookCard(book, i, 'read')));
+    ui.readGrid.appendChild(frag);
+
+    ui.readGrid.hidden = readList.length === 0;
+    ui.readEmpty.hidden = readList.length > 0;
+  }
+
+  function applyView() {
+    const isRead = view === 'read';
+    ui.shelfScreen.classList.toggle('is-read-view', isRead);
+    ui.shelfMainHead.hidden = isRead;
+    ui.shelfScroll.hidden = isRead;
+    ui.readView.hidden = !isRead;
+  }
+
   function renderShelf() {
     const { list: cats, known } = categoryList();
     if (!cats.some((c) => c.id === activeCategory)) {
@@ -223,75 +459,60 @@
     renderCategories(cats, known);
 
     const cat = cats.find((c) => c.id === activeCategory);
-    const list = sortForShelf(cat ? booksIn(cat.id, known) : books.slice());
+    const catBooks = cat ? booksIn(cat.id, known) : books.slice();
+    // 지금 볼 책 — 아직 '다 읽었어요'로 표시하지 않은 책만 책장에 보여 준다.
+    const list = sortForShelf(catBooks).filter((b) => !WEStore.read.isRead(b.id));
 
     ui.categoryName.textContent = cat ? cat.label : '서재';
     ui.shelfCount.textContent = list.length + '권';
 
     ui.bookGrid.innerHTML = '';
     const frag = document.createDocumentFragment();
-
-    list.forEach((book, i) => {
-      const total = book.chapters.length;
-      const saved = WEStore.progress.get(book.id);
-      const percent = saved
-        ? Math.min(100, Math.round(((saved.c + saved.r) / total) * 100))
-        : 0;
-      const chapterLabel = saved ? saved.c + 1 + '/' + total + '화' : '';
-
-      const card = document.createElement('button');
-      card.className = 'book-card spine-' + book.spine;
-      card.style.animationDelay = i * 55 + 'ms';
-      card.setAttribute('aria-label', book.title + ' 펼치기');
-
-      const cover = document.createElement('div');
-      cover.className = 'cover';
-      cover.innerHTML =
-        '<span class="cover-range">' +
-        (book.range ? book.range.replace(/\s/g, '') : total + '장') +
-        '</span>' +
-        '<div class="cover-inner">' +
-        '<span class="cover-kicker">NOVEL</span>' +
-        '<h3 class="cover-title"></h3>' +
-        '<span class="cover-orn">❦</span>' +
-        '</div>';
-      cover.querySelector('.cover-title').textContent = book.title;
-
-      const meta = document.createElement('div');
-      meta.className = 'book-meta';
-      meta.innerHTML =
-        '<div class="book-title"></div>' +
-        '<div class="book-sub"></div>' +
-        '<div class="progress"><i></i></div>' +
-        '<div class="book-cta"></div>';
-      meta.querySelector('.book-title').textContent = book.title;
-      meta.querySelector('.book-sub').textContent = rangeLabel(book) + ' · ' + total + '장';
-      meta.querySelector('.progress i').style.width = percent + '%';
-      meta.querySelector('.book-cta').textContent = saved
-        ? (percent >= 99 ? '다시 읽기' : '이어 읽기 · ' + chapterLabel)
-        : '처음부터 읽기';
-
-      card.appendChild(cover);
-      card.appendChild(meta);
-      card.addEventListener('click', () => openBook(book, saved));
-      frag.appendChild(card);
-    });
-
+    list.forEach((book, i) => frag.appendChild(buildBookCard(book, i, 'shelf')));
     ui.bookGrid.appendChild(frag);
-    ui.shelfNote.textContent = !books.length
-      ? '아직 책이 없어'
-      : (list.length ? '새 소설은 여기 한 칸씩 늘어나' : '이 카테고리에는 아직 책이 없어');
+
+    const readTotal = readCountOf(books);
+
+    if (!books.length) {
+      ui.shelfEmpty.hidden = true;
+      ui.shelfNote.hidden = false;
+      ui.shelfNote.textContent = '아직 책이 없어';
+    } else if (!list.length) {
+      ui.shelfEmpty.hidden = false;
+      ui.shelfNote.hidden = true;
+    } else {
+      ui.shelfEmpty.hidden = true;
+      ui.shelfNote.hidden = false;
+      ui.shelfNote.textContent = '새 소설은 여기 한 칸씩 늘어나';
+    }
+
+    renderReadView(readTotal);
+    applyView();
   }
 
   function openBook(book, saved) {
+    currentBook = book;
+    syncReaderReadButton();
+    hideShelfToast();
     ui.shelfScreen.classList.remove('is-active');
     Reader.open(book, saved);
+  }
+
+  function syncReaderReadButton() {
+    if (!ui.btnHudRead) return;
+    const read = !!(currentBook && WEStore.read.isRead(currentBook.id));
+    ui.btnHudRead.classList.toggle('is-on', read);
+    ui.btnHudRead.setAttribute('aria-pressed', read ? 'true' : 'false');
+    ui.btnHudRead.textContent = read ? '✓ 다 읽음' : '✓ 다 읽었어요';
   }
 
   /* ── 잠금 ────────────────────────────────────────────── */
   function goLock(message) {
     books.length = 0;
     unlockKey = null;
+    currentBook = null;
+    view = 'shelf';
+    hideShelfToast();
     forgetCheer();
     Reader.close();
     ui.homeScreen.classList.remove('is-active');
@@ -411,8 +632,37 @@
   $('btnHomeLock').addEventListener('click', lockNow);
 
   $('btnEnterShelf').addEventListener('click', () => {
+    view = 'shelf';
+    renderShelf();
     showScreen('shelf');
+    ui.shelfScroll.scrollTop = 0;
   });
+
+  // 읽은 책 — 다 읽은 책 모아보기와 되돌리기
+  ui.btnReadBooks.addEventListener('click', () => setView('read'));
+  ui.readBackBtn.addEventListener('click', () => setView('shelf'));
+  ui.btnEmptyToRead.addEventListener('click', () => setView('read'));
+  ui.shelfToastUndo.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const undo = shelfToastUndoFn;
+    hideShelfToast();
+    if (undo) undo();
+  });
+
+  // 리더 안에서도 다 읽었어요 토글 (HUD 아래 줄)
+  if (ui.btnHudRead) {
+    ui.btnHudRead.addEventListener('click', () => {
+      if (!currentBook) return;
+      if (WEStore.read.isRead(currentBook.id)) {
+        WEStore.read.unmark(currentBook.id);
+        Reader.showToast('읽을 책으로 되돌렸어요');
+      } else {
+        WEStore.read.mark(currentBook.id);
+        Reader.showToast('다 읽은 책으로 담았어요 ✓');
+      }
+      syncReaderReadButton();
+    });
+  }
 
   $('btnHome').addEventListener('click', showHome);
   $('btnHomeTitle').addEventListener('click', showHome);

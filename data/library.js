@@ -31,66 +31,6 @@ window.WIFE_LIBRARY = /*LIB*/{
       "category": "romance"
     },
     {
-      "id": "dahaeng",
-      "file": "data/book-dahaeng.js",
-      "spine": "lilac",
-      "added": "2026-12-12",
-      "title": "다행히 너를 만나서",
-      "preview": true,
-      "previewLabel": "맛보기",
-      "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
-      "moreField": "entry.1999629442",
-      "category": "romance"
-    },
-    {
-      "id": "marry-drowsy",
-      "file": "data/book-marry-drowsy.js",
-      "spine": "night",
-      "added": "2026-12-12",
-      "title": "결혼하고 싶어 잠 못 드는 밤",
-      "preview": true,
-      "previewLabel": "맛보기",
-      "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
-      "moreField": "entry.1999629442",
-      "category": "romance"
-    },
-    {
-      "id": "mozong",
-      "file": "data/book-mozong.js",
-      "spine": "cocoa",
-      "added": "2026-12-12",
-      "title": "이혼 후, 나는 목 대표의 보물이 되었다",
-      "preview": true,
-      "previewLabel": "맛보기",
-      "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
-      "moreField": "entry.1999629442",
-      "category": "romance"
-    },
-    {
-      "id": "gaozhi3",
-      "file": "data/book-gaozhi3.js",
-      "spine": "sage",
-      "added": "2026-12-12",
-      "title": "고지능 범죄 3 : 물리 교사의 시공간 트릭",
-      "preview": true,
-      "previewLabel": "맛보기",
-      "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
-      "moreField": "entry.1999629442",
-      "category": "mystery"
-    },
-    {
-      "id": "qingming",
-      "file": "data/book-qingming.js",
-      "spine": "ink",
-      "added": "2026-12-12",
-      "title": "청명상하도 암호",
-      "preview": true,
-      "previewLabel": "맛보기",
-      "moreUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeyeEAN1zntYFpCnF2DjWAv9NL6gyrETFTsSf34Fwe_nWHF4A/viewform",
-      "moreField": "entry.1999629442",
-      "category": "mystery"
-    },
-    {
       "id": "end-believed",
       "file": "data/book-end-believed.js",
       "spine": "wine",
