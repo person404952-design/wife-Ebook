@@ -52,7 +52,7 @@ window.WIFE_LIBRARY = /*LIB*/{
       "spine": "sage",
       "added": "2026-12-26",
       "category": "romance",
-      "range": "12화 ~ 150화 (연재 중 · 137화 원문 대기)"
+      "range": "12화 ~ 200화 (연재 중 · 137화 원문 대기)"
     }
   ]
 }/*END*/;
